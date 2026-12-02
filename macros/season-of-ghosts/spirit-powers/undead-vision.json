@@ -1,18 +1,23 @@
 {
-  "name": "Spirit Power: Flight",
+  "name": "Undead Vision (darkvision)",
   "type": "effect",
-  "img": "icons/svg/wing.svg",
+  "img": "icons/svg/eye.svg",
   "system": {
-    "slug": "effect-nbtc-power-flight",
+    "slug": "effect-nbtc-undead-vision",
     "description": {
-      "value": "<p><strong>Major spirit power</strong> · 2 actions · once per day · <em>occult, transmutation</em></p><p>For 10 minutes you gain a fly Speed equal to your Speed or 30 feet, whichever is greater.</p><p><em>Held until your next daily preparations.</em></p>",
+      "value": "<p><strong>Undead Vision.</strong> A transmigrated PC whose ancestry already has low-light vision gains darkvision instead. Pairs with the system's <em>Effect: Spirit Powers</em>, which grants the low-light vision; remove both when transmigration ends.</p>",
       "gm": ""
     },
-    "rules": [],
+    "rules": [
+      {
+        "key": "Sense",
+        "selector": "darkvision"
+      }
+    ],
     "duration": {
-      "value": -1,
-      "unit": "unlimited",
-      "expiry": null,
+      "value": 30,
+      "unit": "days",
+      "expiry": "turn-start",
       "sustained": false
     },
     "badge": null,

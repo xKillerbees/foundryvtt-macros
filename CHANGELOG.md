@@ -1,5 +1,30 @@
 # Changelog
 
+## 2026-12-02 10:00
+
+### Changed
+- **No Breath to Cry: the Spirits tab drives the PF2e system's own spirit power items instead of
+  making copies.** The module's journal links to the system's *Effect: Spirit Powers* (Campaign
+  Effects) and the 16 power feats (Adventure-Specific Actions). The first version of the tab
+  built its own Transmigrated effect, a held effect per power, and Passion and Flight effects, so
+  a GM who also dragged the system items in from the journal got everything twice.
+  - *Transmigrate* now applies the system effect. Its three ChoiceSets get the console's picks as
+    `selection`, so they don't prompt and its GrantItems put the real feats on the sheet. Undying
+    Flesh's damage type goes through the major-power GrantItem's `preselectChoices`. Changing a
+    pick re-applies the effect.
+  - *Use* spends the feat's own `frequency` counter, and ↺ and *Daily preparations* move that
+    same counter. The console's own count of uses is gone.
+  - Passion and Flight apply the system's effects.
+  - What the system lacks is still the console's own: Soul Degradation, the target results, the
+    immunities, Dematerialized, Flickering Figure and Resist Death. A new *Undead Vision*
+    effect adds darkvision for an ancestry that already had low-light vision, because the
+    system effect only ever grants low-light vision.
+  - *Create effects* now builds those 16 effects (was 34) and deletes the duplicate copies the
+    first version left in the folder. `spirit-powers/` holds the same 16, and its README now
+    points to the system items.
+  - The test now runs against stand-ins shaped like the system items (37 checks), and the
+    preview fixture seeds the system effect and feats.
+
 ## 2026-12-01 18:00
 
 ### Added

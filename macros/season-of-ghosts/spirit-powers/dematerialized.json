@@ -5,7 +5,7 @@
   "system": {
     "slug": "effect-nbtc-dematerialized",
     "description": {
-      "value": "<p>You are incorporeal: you can't touch or be touched by corporeal things, and can move through solid objects (ending your turn inside one is not allowed). Sustain to keep it, to a maximum of 5 rounds.</p><p>While Karahai's warding bell rings, incorporeal creatures can't pass through walls, floors or roofs.</p>",
+      "value": "<p>You are incorporeal: you can't touch or be touched by corporeal things, and can move through solid objects (ending your turn inside one is not allowed). Sustain to keep it, to a maximum of 5 rounds.</p><p>While Karahai's warding bell rings, incorporeal creatures can't pass through walls, floors or roofs; a door or gate takes a 3-action activity with the move trait.</p>",
       "gm": ""
     },
     "rules": [

@@ -205,16 +205,25 @@ class StubActor {
 
 const ACTORS = SAMPLE_PCS.map((s, i) => new StubActor(s, i));
 
-/* A fixture's `__spirits` lists PC slots already transmigrated in No Breath to
-   Cry, so the Spirits tab opens on a party mid-chapter. Only the slugs matter:
-   the console reads state off the effect's slug and badge. The first carries
-   Soul Degradation 2. */
-for (const i of globalThis.__previewSeed?.__spirits ?? []) {
+/* A fixture's `__spirits` puts No Breath to Cry's transmigrated state on PC
+   slots, so the Spirits tab opens on a party mid-chapter: the system's Effect:
+   Spirit Powers, the feats it would grant (with frequency counters), Undead
+   Vision and Soul Degradation. Only what the console reads is filled in — the
+   compendium source, the slug, the badge and the counter. */
+for (const [i, spec] of Object.entries(globalThis.__previewSeed?.__spirits ?? {})) {
   const a = ACTORS[i];
   if (!a) continue;
-  a.items.push(stubEmbed(a, { type: "effect", name: "Transmigrated", system: { slug: "effect-nbtc-transmigrated" } }));
-  if (i === 0) a.items.push(stubEmbed(a, { type: "effect", name: "Soul Degradation",
-    system: { slug: "effect-nbtc-soul-degradation", badge: { type: "counter", value: 2 } } }));
+  const from = (uuid) => ({ _stats: { compendiumSource: uuid } });
+  a.items.push(stubEmbed(a, { type: "effect", name: "Effect: Spirit Powers", ...from("Compendium.pf2e.campaign-effects.Item.Rzlo3kvFUavFQJ3S"), system: {} }));
+  const feats = [...(spec.feats ?? []), ...Object.keys(spec.freq ?? {})];
+  for (const id of feats) {
+    const f = spec.freq?.[id];
+    a.items.push(stubEmbed(a, { type: "feat", name: id, ...from(`Compendium.pf2e.adventure-specific-actions.Item.${id}`),
+      system: f ? { frequency: { value: f[0], max: f[1], per: "day" } } : {} }));
+  }
+  if (spec.darkvision) a.items.push(stubEmbed(a, { type: "effect", name: "Undead Vision", system: { slug: "effect-nbtc-undead-vision" } }));
+  if (spec.soul) a.items.push(stubEmbed(a, { type: "effect", name: "Soul Degradation",
+    system: { slug: "effect-nbtc-soul-degradation", badge: { type: "counter", value: spec.soul } } }));
 }
 
 /* Player-owned, but not party members: a summoner's eidolon and the sort of
@@ -1319,7 +1328,12 @@ globalThis.Item = {
     console.log("[item.create]", docs.length, "world items");
     return Promise.resolve(docs);
   },
-  updateDocuments: (list) => { console.log("[item.update]", list.length, "world items"); return Promise.resolve(list); }
+  updateDocuments: (list) => { console.log("[item.update]", list.length, "world items"); return Promise.resolve(list); },
+  deleteDocuments: (ids) => {
+    for (const id of ids) { const i = STUB_WORLD_ITEMS.findIndex(w => w.id === id); if (i >= 0) STUB_WORLD_ITEMS.splice(i, 1); }
+    console.log("[item.delete]", ids.length, "world items");
+    return Promise.resolve(ids);
+  }
 };
 
 /* Enough of Roll for macros that roll a die and read .total. Seeded so a

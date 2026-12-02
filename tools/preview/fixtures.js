@@ -1021,10 +1021,15 @@ globalThis.FIXTURES = {
 
   /* Chapter 10's Spirits tab: three PCs transmigrated with their picks, one
      power spent for the day, Soul Degradation 2 on one, and a Grudge waiting
-     for its result. The effects on the actors are created by the console on
-     load (see __spirits), the way pressing Transmigrate would. */
+     for its result. `__spirits` puts on each actor what pressing Transmigrate
+     would: the system's Effect: Spirit Powers and the picked feats, with the
+     feats' frequency counters (value/max) where the power has one. */
   "winter-spirits": {
-    __spirits: [0, 1, 2],
+    __spirits: {
+      0: { soul: 2, feats: ["w1nzN61S6NfkDH7Y", "w4t0ElpqNQRFCaPJ", "UnQ8oHYc0dBJHZv9"] },
+      1: { darkvision: true, feats: ["fsxCcyWpag5iuWOU", "VMpc8QWEZxSH8Mr4"], freq: { pHXGTgjwWY3OBRF2: [0, 1] } },
+      2: { feats: ["YdG3UwVBia5AyLjO", "g6iKvH7Y3InQtZ8K"], freq: { "0HChyDaXdpXN11q4": [1, 1] } }
+    },
     "world.sogFallDowntime": {
       week: 11,
       pools: { hope: 4, food: 1, security: 2, restoration: 5 },
@@ -1045,7 +1050,6 @@ globalThis.FIXTURES = {
           2: { minor: ["spite", "obsession"], major: "flicker", undying: "" },
           3: { minor: ["duty", ""], major: "grudge", undying: "" }
         },
-        used: { 1: { dematerialize: 0 } },
         spells: { 1: { delusion: true } },
         pending: { pc: 3, power: "grudge" }
       }
