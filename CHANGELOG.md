@@ -1,5 +1,12 @@
 # Changelog
 
+## 2026-12-01 12:00
+
+### Changed
+- **No Breath to Cry — seance Influence runs to 12 per exorcist.** Chen, Fenfang and Guanghao
+  each track up to 12 (the table pushed all three to 12). The book's reveals, the "settled"
+  count, the Chapter 10 branches and the 120 XP beat still key off Influence 4.
+
 ## 2026-11-24 23:15
 
 ### Fixed

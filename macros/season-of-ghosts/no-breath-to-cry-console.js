@@ -124,7 +124,9 @@ const TABS = [
                 beat's loot under "The party receives", so a beat whose reward
                 is cumulative (Myna's Gift) repeats the lower tiers' items
      aside      { title, text }
-     influence  [{ key, label, max, note, reveal }] — a +/- tracker (the seance)
+     influence  [{ key, label, max, at, note, reveal }] — a +/- tracker (the seance);
+                `at` is where the reveal shows and the row counts as settled
+                (defaults to max), so a table can run past the book's threshold
 
    Research schema (CH8_RESEARCH / CH9_RESEARCH):
      { title, subtitle, total, finalXp, modes:[{name,max,checks}],
@@ -980,16 +982,16 @@ const CH9_PIECES = [
       "120 XP if they gained all 12 possible Influence Points among all three."
     ],
     influence: [
-      { key: "ch9-seance-chen", label: "Cao Chen — senior exorcist", max: 4, note: "Discovery DC 24 Occultism / DC 26 Perception / DC 22 Religion. Influence DC 22 Diplomacy / DC 24 Religion / DC 26 Intimidation. Influence 2: \"Fear not, my students. We are perfectly safe here. Without a focused purpose, these century-old phantoms can no more affect the material world than a fish can light a fire.\"", reveal: "Influence 4: \"I sense your strength, spirits, but our holy bell, infused with light from your own Eternal Lantern, prevents your fell influence and magic from seeping through to our world. As long as this bell shines in Karahai, you cannot harm us…\" — the key reveal. Cao Chen later stays the shrine maiden's attack in C11 (Chapter 10)." },
-      { key: "ch9-seance-fenfang", label: "Pan Fenfang — the nervous exorcist", max: 4, note: "Discovery DC 21 Occultism / DC 23 Perception / DC 25 Religion. Influence DC 21 Deception / DC 23 Intimidation / DC 25 Religion. Weakness: she secretly joined a cult of nindoru followers — a projection of Kugaptee answered her prayers, posing as the spirit of Tan Sui-Jing. Mentioning nindorus reduces all her Discovery/Influence DCs by 1; mentioning Kugaptee reduces them by 2.", reveal: "She is unknowingly influenced by nindorus — the crimson butterflies glimpsed in her mind — leading to the nindoru corruption at C14 (Chapter 10)." },
-      { key: "ch9-seance-guanghao", label: "Sha \"Shagua\" Guanghao — the brash apprentice", max: 4, note: "Discovery DC 20 Occultism / DC 24 Perception / DC 22 Religion. Influence DC 20 Deception / DC 22 Religion / DC 24 Diplomacy. Influence 4: \"Lord Mago will come in here with his magic bell ringer and banish you away! Like this—hwahhh!\" (slapped by Fenfang: \"That's not how it works! Did you even read the codex scroll like I told you?\")", reveal: "He is the magic bell ringer — the one who rings Mago Kai's bell at C13 (Chapter 10)." }
+      { key: "ch9-seance-chen", label: "Cao Chen — senior exorcist", max: 12, at: 4, note: "Discovery DC 24 Occultism / DC 26 Perception / DC 22 Religion. Influence DC 22 Diplomacy / DC 24 Religion / DC 26 Intimidation. Influence 2: \"Fear not, my students. We are perfectly safe here. Without a focused purpose, these century-old phantoms can no more affect the material world than a fish can light a fire.\"", reveal: "Influence 4: \"I sense your strength, spirits, but our holy bell, infused with light from your own Eternal Lantern, prevents your fell influence and magic from seeping through to our world. As long as this bell shines in Karahai, you cannot harm us…\" — the key reveal. Cao Chen later stays the shrine maiden's attack in C11 (Chapter 10)." },
+      { key: "ch9-seance-fenfang", label: "Pan Fenfang — the nervous exorcist", max: 12, at: 4, note: "Discovery DC 21 Occultism / DC 23 Perception / DC 25 Religion. Influence DC 21 Deception / DC 23 Intimidation / DC 25 Religion. Weakness: she secretly joined a cult of nindoru followers — a projection of Kugaptee answered her prayers, posing as the spirit of Tan Sui-Jing. Mentioning nindorus reduces all her Discovery/Influence DCs by 1; mentioning Kugaptee reduces them by 2.", reveal: "She is unknowingly influenced by nindorus — the crimson butterflies glimpsed in her mind — leading to the nindoru corruption at C14 (Chapter 10)." },
+      { key: "ch9-seance-guanghao", label: "Sha \"Shagua\" Guanghao — the brash apprentice", max: 12, at: 4, note: "Discovery DC 20 Occultism / DC 24 Perception / DC 22 Religion. Influence DC 20 Deception / DC 22 Religion / DC 24 Diplomacy. Influence 4: \"Lord Mago will come in here with his magic bell ringer and banish you away! Like this—hwahhh!\" (slapped by Fenfang: \"That's not how it works! Did you even read the codex scroll like I told you?\")", reveal: "He is the magic bell ringer — the one who rings Mago Kai's bell at C13 (Chapter 10)." }
     ],
     track: [
       { key: "news", label: "The townsfolk's questions went badly (DC 24 Diplomacy failed)", fx: { hope: "-1d4" }, once: true }
     ],
     beats: [
       { key: "ch9-seance-xp80", label: "Seance resolved — 4+ Influence with at least one exorcist", xp: 80, note: "Tick exactly one XP beat." },
-      { key: "ch9-seance-xp120", label: "Seance resolved — all 12 Influence Points among all three exorcists", xp: 120, note: "Tick exactly one XP beat; includes the 80 XP tier." },
+      { key: "ch9-seance-xp120", label: "Seance resolved — Influence 4+ with all three exorcists (the book's 12 points)", xp: 120, note: "Tick exactly one XP beat; includes the 80 XP tier. The trackers run to 12 each for tables that keep pushing — the book's reward and reveals still key off 4." },
       { key: "ch9-seance-news", label: "Answering the townsfolk's questions", was: { hope: -1 }, note: "DC 24 Diplomacy; on failure the townsfolk fear they'll be next — −1d4 Hope Points (Tracked changes)." },
       { key: "ch9-seance-rework1", label: "Rework seed: a woman in crimson silks", note: "Two Weavers rework — ADD, optional, not in the printed book. Somewhere in the priests' chatter, one exorcist mutters about a woman in crimson silks who visited Mago Kai's camp and left him terrified. Drop it as an aside the party can chase or ignore — the first whisper of the rival jorogumo who drives the Act 4 rework. Don't name her or explain; the unease is the point." }
     ]
@@ -2967,17 +2969,17 @@ class WNRApp extends BaseApp {
         ${sogCardRewards(card.key, !!card.treasure, ro)}
         ${card.aside ? `<div class="aside"><b>${card.aside.title}</b><p>${card.aside.text}</p></div>` : ""}
         ${card.influence?.length ? `<div class="sub influence">
-          <div class="subhead"><i class="fa-solid fa-scale-balanced"></i> Influence <span>${card.influence.filter(i => (t.s.influence[i.key] ?? 0) >= (i.max ?? 99)).length} of ${card.influence.length} settled</span></div>
+          <div class="subhead"><i class="fa-solid fa-scale-balanced"></i> Influence <span>${card.influence.filter(i => (t.s.influence[i.key] ?? 0) >= (i.at ?? i.max ?? 99)).length} of ${card.influence.length} settled</span></div>
           ${card.influence.map(i => `
             <div class="inflrow">
               <span class="ilabel">${i.label}</span>
               <button type="button" class="qbtn" data-act="infl" data-k="${i.key}" data-max="${i.max ?? 99}" data-d="-1" ${ro ? "disabled" : ""}>−</button>
               <b>${t.s.influence[i.key] ?? 0}</b>
               <button type="button" class="qbtn" data-act="infl" data-k="${i.key}" data-max="${i.max ?? 99}" data-d="1" ${ro ? "disabled" : ""}>+</button>
-              <span class="itag">${i.max ? `of ${i.max}` : "∞"}</span>
+              <span class="itag">${i.max ? `of ${i.max}` : "∞"}${i.at && i.at < (i.max ?? 99) ? ` · reveal at ${i.at}` : ""}</span>
             </div>
             ${i.note ? `<p class="beatnote">${i.note}</p>` : ""}
-            ${i.reveal && (t.s.influence[i.key] ?? 0) >= (i.max ?? 99) ? `<p class="bonus">${i.reveal}</p>` : ""}`).join("")}
+            ${i.reveal && (t.s.influence[i.key] ?? 0) >= (i.at ?? i.max ?? 99) ? `<p class="bonus">${i.reveal}</p>` : ""}`).join("")}
         </div>` : ""}
         ${beats.length ? `<div class="sub beats">
           <div class="subhead"><i class="fa-solid fa-circle-check"></i> What can happen here <span>${beats.filter(b => t.beat(card.key, b.key)).length} of ${beats.length}</span></div>
