@@ -1,0 +1,72 @@
+{
+  "name": "Passion (burning)",
+  "type": "effect",
+  "img": "icons/svg/fire.svg",
+  "system": {
+    "slug": "effect-nbtc-passion-active",
+    "description": {
+      "value": "<p>You burn in flames of your chosen colour: bright light 40 feet and dim light 40 feet beyond. Melee Strikes deal 1d6 extra fire damage; resistance 10 to fire.</p><p><strong>Reactive Scorch</strong> [reaction] <strong>Trigger</strong> A creature Strikes you. <strong>Effect</strong> @Damage[2d6[fire]|options:area-damage] — basic @Check[reflex|dc:resolve(@actor.system.attributes.classOrSpellDC.value)|basic:true|name:Reactive Scorch].</p>",
+      "gm": ""
+    },
+    "rules": [
+      {
+        "key": "DamageDice",
+        "selector": "strike-damage",
+        "diceNumber": 1,
+        "dieSize": "d6",
+        "damageType": "fire",
+        "label": "Passion",
+        "predicate": [
+          "item:melee"
+        ]
+      },
+      {
+        "key": "Resistance",
+        "type": "fire",
+        "value": 10
+      },
+      {
+        "key": "TokenLight",
+        "value": {
+          "bright": 40,
+          "dim": 80,
+          "color": "#ff6a1f",
+          "alpha": 0.45,
+          "animation": {
+            "type": "torch",
+            "speed": 3,
+            "intensity": 3
+          }
+        }
+      }
+    ],
+    "duration": {
+      "value": 1,
+      "unit": "minutes",
+      "expiry": "turn-start",
+      "sustained": false
+    },
+    "badge": null,
+    "level": {
+      "value": 9
+    },
+    "start": {
+      "value": 0,
+      "initiative": null
+    },
+    "tokenIcon": {
+      "show": true
+    },
+    "traits": {
+      "value": [],
+      "otherTags": []
+    },
+    "unidentified": false,
+    "publication": {
+      "title": "Pathfinder Adventure Path: No Breath to Cry (Season of Ghosts 3), Haunting the Living",
+      "authors": "",
+      "license": "OGL",
+      "remaster": false
+    }
+  }
+}

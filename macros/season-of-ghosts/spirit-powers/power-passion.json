@@ -1,0 +1,41 @@
+{
+  "name": "Spirit Power: Passion",
+  "type": "effect",
+  "img": "icons/svg/fire.svg",
+  "system": {
+    "slug": "effect-nbtc-power-passion",
+    "description": {
+      "value": "<p><strong>Minor spirit power</strong> · 2 actions · <em>evocation, fire, occult</em></p><p>For 1 minute you burn: bright light 40 feet (dim 40 more), melee Strikes deal 1d6 extra fire, resistance 10 to fire, and the Reactive Scorch reaction (trigger: a creature Strikes you; it takes 2d6 fire, basic Reflex save).</p><p><em>Held until your next daily preparations.</em></p>",
+      "gm": ""
+    },
+    "rules": [],
+    "duration": {
+      "value": -1,
+      "unit": "unlimited",
+      "expiry": null,
+      "sustained": false
+    },
+    "badge": null,
+    "level": {
+      "value": 9
+    },
+    "start": {
+      "value": 0,
+      "initiative": null
+    },
+    "tokenIcon": {
+      "show": true
+    },
+    "traits": {
+      "value": [],
+      "otherTags": []
+    },
+    "unidentified": false,
+    "publication": {
+      "title": "Pathfinder Adventure Path: No Breath to Cry (Season of Ghosts 3), Haunting the Living",
+      "authors": "",
+      "license": "OGL",
+      "remaster": false
+    }
+  }
+}

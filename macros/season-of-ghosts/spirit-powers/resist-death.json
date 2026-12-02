@@ -1,0 +1,48 @@
+{
+  "name": "Resist Death",
+  "type": "effect",
+  "img": "icons/svg/holy-shield.svg",
+  "system": {
+    "slug": "effect-nbtc-resist-death",
+    "description": {
+      "value": "<p>The next time you would be reduced to 0 Hit Points, you're reduced to 10 Hit Points instead and exposed to Soul Degradation. Remove this effect once it triggers.</p>",
+      "gm": ""
+    },
+    "rules": [
+      {
+        "key": "RollNote",
+        "selector": "all",
+        "title": "Resist Death",
+        "text": "At 0 HP: stay at 10 HP instead, save against Soul Degradation, then remove Resist Death."
+      }
+    ],
+    "duration": {
+      "value": 24,
+      "unit": "hours",
+      "expiry": "turn-start",
+      "sustained": false
+    },
+    "badge": null,
+    "level": {
+      "value": 9
+    },
+    "start": {
+      "value": 0,
+      "initiative": null
+    },
+    "tokenIcon": {
+      "show": true
+    },
+    "traits": {
+      "value": [],
+      "otherTags": []
+    },
+    "unidentified": false,
+    "publication": {
+      "title": "Pathfinder Adventure Path: No Breath to Cry (Season of Ghosts 3), Haunting the Living",
+      "authors": "",
+      "license": "OGL",
+      "remaster": false
+    }
+  }
+}

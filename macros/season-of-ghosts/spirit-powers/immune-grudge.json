@@ -1,0 +1,41 @@
+{
+  "name": "Immune: Grudge",
+  "type": "effect",
+  "img": "icons/svg/padlock.svg",
+  "system": {
+    "slug": "effect-nbtc-immune-grudge",
+    "description": {
+      "value": "<p>This creature has already faced the spirit power Grudge and is immune to it for 24 hours.</p>",
+      "gm": ""
+    },
+    "rules": [],
+    "duration": {
+      "value": 24,
+      "unit": "hours",
+      "expiry": "turn-start",
+      "sustained": false
+    },
+    "badge": null,
+    "level": {
+      "value": 9
+    },
+    "start": {
+      "value": 0,
+      "initiative": null
+    },
+    "tokenIcon": {
+      "show": true
+    },
+    "traits": {
+      "value": [],
+      "otherTags": []
+    },
+    "unidentified": false,
+    "publication": {
+      "title": "Pathfinder Adventure Path: No Breath to Cry (Season of Ghosts 3), Haunting the Living",
+      "authors": "",
+      "license": "OGL",
+      "remaster": false
+    }
+  }
+}

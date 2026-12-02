@@ -1,5 +1,51 @@
 # Changelog
 
+## 2026-12-01 18:00
+
+### Added
+- **No Breath to Cry: a Spirits tab under Chapter 10 tracks the Haunting the Living spirit
+  powers on the tokens.** Before, the console only said to print the sidebar. Each PC's two minor
+  and one major power, their once-per-day and once-per-hour uses, and Soul Degradation all had
+  to be tracked by hand. None of it showed on the actor, and the Season of Ghosts module has the
+  powers only as journal pages, with no effect items. The tab does the following:
+  - **Transmigrate** puts a *Transmigrated* PF2e effect on the PC's actor. It carries the
+    vision sense (low-light vision, or darkvision when the ancestry already has low-light
+    vision, preselected) and the +2 against disease, poison and sleep, with a note for
+    paralysis since PF2e has no trait for it.
+  - **Picks:** each pick becomes a *Spirit Power: X* effect with the save inline at the PC's
+    spirit DC. PF2e's `classOrSpellDC` is the higher of class DC and spell DC, which is
+    exactly the book's rule. Delusion's +2 Deception, Love's Will toggles and Undying Flesh's
+    resistance are rule elements.
+  - **Use, self powers:** applies the timed effect (Passion's fire damage, resistance and
+    light; Dematerialize; Flickering Figure's concealed; Flight's fly Speed; Resist Death).
+  - **Use, target powers:** posts the save, then waits for a degree and applies the conditions
+    (directly, so they tick down normally), the 24-hour or 1-minute effects (Spite's lesions
+    grant enfeebled, clumsy and drained 2), and the immunity to the GM's targeted tokens.
+  - **Soul Degradation** is a badge 1–6: weakness `min(10, 5 × stage)` to vitality, and a stun
+    note on critical failures from stage 3.
+  - **Daily preparations** resets uses. Ending transmigration removes everything it carried.
+  - **Create effects** builds all 34 effects as world Items in a folder for dragging by hand.
+    Re-pressing it updates them in place.
+
+  The effects are defined once, as pure data between `SPIRIT-EFFECTS` markers.
+  `tools/spirit-effects/export.mjs` evaluates that block to write
+  `macros/season-of-ghosts/spirit-powers/*.json` for import without the console. Condition
+  uuids and rule element shapes (ChoiceSet `selection`, effect badge roll options, `BaseSpeed`
+  formulas) were checked against the PF2e system source. The effect descriptions summarise the
+  book; the paralysis note and the effect split (held vs. active vs. on-target) are this
+  console's own, not printed.
+- **No Breath to Cry: where to put the party in the borderland.** The Between Life and Death
+  card now names the module's *Between Life and Death* scene (its teleport regions make the
+  B1–B4 loop; the smaller *Borderland* scene has none). It places the PCs in the central chamber
+  east of the altar, clear of the two sliding doors the kagekumas come through, and notes that
+  the module's portal tile already sits on the altar. That placement is a reading of the book,
+  which only says they wake in the chamber.
+- **Preview harness: embedded items, world Items and folders, targets and world time** in
+  `foundry-stub.js`, a `winter-spirits` fixture and screenshot, and
+  `relay-test/test-nbtc-spirit-powers.js` (32 checks: effect shapes, create and update, picks
+  swapping effects, vision preselection, Soul Degradation, uses and daily preparations, and
+  target results landing only on the targets).
+
 ## 2026-12-01 12:00
 
 ### Changed

@@ -1,0 +1,52 @@
+{
+  "name": "Chilling Paralysis: Frozen Solid",
+  "type": "effect",
+  "img": "icons/svg/frozen.svg",
+  "system": {
+    "slug": "effect-nbtc-chilling-frozen-solid",
+    "description": {
+      "value": "<p>Frozen in place: @UUID[Compendium.pf2e.conditionitems.Item.6uEgoh53GbXuHpTF]{Paralyzed} for up to 1 minute. At the end of each of its turns it attempts a new Fortitude save; the DC drops by 1 each attempt (the badge counts attempts). Once it recovers, apply Chilling Paralysis: Shivering.</p>",
+      "gm": ""
+    },
+    "rules": [
+      {
+        "key": "GrantItem",
+        "uuid": "Compendium.pf2e.conditionitems.Item.6uEgoh53GbXuHpTF"
+      }
+    ],
+    "duration": {
+      "value": 1,
+      "unit": "minutes",
+      "expiry": "turn-end",
+      "sustained": false
+    },
+    "badge": {
+      "type": "counter",
+      "value": 1,
+      "min": 1,
+      "max": 10,
+      "loop": false
+    },
+    "level": {
+      "value": 9
+    },
+    "start": {
+      "value": 0,
+      "initiative": null
+    },
+    "tokenIcon": {
+      "show": true
+    },
+    "traits": {
+      "value": [],
+      "otherTags": []
+    },
+    "unidentified": false,
+    "publication": {
+      "title": "Pathfinder Adventure Path: No Breath to Cry (Season of Ghosts 3), Haunting the Living",
+      "authors": "",
+      "license": "OGL",
+      "remaster": false
+    }
+  }
+}

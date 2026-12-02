@@ -1,0 +1,95 @@
+{
+  "name": "Soul Degradation",
+  "type": "effect",
+  "img": "icons/svg/skull.svg",
+  "system": {
+    "slug": "effect-nbtc-soul-degradation",
+    "description": {
+      "value": "<p><strong>Curse 7</strong> (rare, curse, magical). Your sense of self is subsumed by ghostly desires. It doesn't change with time: each time you recover from dying while transmigrated (and when certain Chapter 10 events say so) attempt @Check[will|dc:23|name:Soul Degradation]; on a failure raise the stage.</p><p><strong>Stage 1</strong> weakness 5 to vitality. <strong>Stage 2</strong> weakness 10 to vitality. <strong>Stages 3–5</strong> as stage 2, and each critical failure on an attack roll or skill check leaves you stunned 1. <strong>Stage 6</strong> you become an unthinking haunt looping a few actions, out of the player's control until the curse is removed or the ritual ends.</p><p>Ends completely the moment transmigration ends. Set the stage with the badge.</p>",
+      "gm": ""
+    },
+    "rules": [
+      {
+        "key": "Weakness",
+        "type": "vitality",
+        "value": "min(10, 5 * @item.badge.value)"
+      },
+      {
+        "key": "RollNote",
+        "selector": [
+          "attack-roll",
+          "skill-check"
+        ],
+        "outcome": [
+          "criticalFailure"
+        ],
+        "title": "Soul Degradation",
+        "text": "You obsess over the failure: @UUID[Compendium.pf2e.conditionitems.Item.dfCMdR4wnpbYNTix]{Stunned 1}.",
+        "predicate": [
+          {
+            "gte": [
+              "self:effect:nbtc-soul-degradation",
+              3
+            ]
+          }
+        ]
+      },
+      {
+        "key": "RollNote",
+        "selector": "all",
+        "title": "Soul Degradation 6",
+        "text": "You are an unthinking haunt — the GM runs you.",
+        "predicate": [
+          {
+            "gte": [
+              "self:effect:nbtc-soul-degradation",
+              6
+            ]
+          }
+        ]
+      }
+    ],
+    "duration": {
+      "value": -1,
+      "unit": "unlimited",
+      "expiry": null,
+      "sustained": false
+    },
+    "badge": {
+      "type": "counter",
+      "value": 1,
+      "min": 1,
+      "max": 6,
+      "labels": [
+        "Stage 1",
+        "Stage 2",
+        "Stage 3",
+        "Stage 4",
+        "Stage 5",
+        "Stage 6"
+      ],
+      "loop": false
+    },
+    "level": {
+      "value": 9
+    },
+    "start": {
+      "value": 0,
+      "initiative": null
+    },
+    "tokenIcon": {
+      "show": true
+    },
+    "traits": {
+      "value": [],
+      "otherTags": []
+    },
+    "unidentified": false,
+    "publication": {
+      "title": "Pathfinder Adventure Path: No Breath to Cry (Season of Ghosts 3), Haunting the Living",
+      "authors": "",
+      "license": "OGL",
+      "remaster": false
+    }
+  }
+}

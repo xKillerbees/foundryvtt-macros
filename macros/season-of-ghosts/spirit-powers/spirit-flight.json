@@ -1,0 +1,47 @@
+{
+  "name": "Flight (spirit)",
+  "type": "effect",
+  "img": "icons/svg/wing.svg",
+  "system": {
+    "slug": "effect-nbtc-spirit-flight",
+    "description": {
+      "value": "<p>Fly Speed equal to your Speed or 30 feet, whichever is greater. Maybe you leave a flickering trail.</p>",
+      "gm": ""
+    },
+    "rules": [
+      {
+        "key": "BaseSpeed",
+        "selector": "fly",
+        "value": "max(30, @actor.system.attributes.speed.value)"
+      }
+    ],
+    "duration": {
+      "value": 10,
+      "unit": "minutes",
+      "expiry": "turn-start",
+      "sustained": false
+    },
+    "badge": null,
+    "level": {
+      "value": 9
+    },
+    "start": {
+      "value": 0,
+      "initiative": null
+    },
+    "tokenIcon": {
+      "show": true
+    },
+    "traits": {
+      "value": [],
+      "otherTags": []
+    },
+    "unidentified": false,
+    "publication": {
+      "title": "Pathfinder Adventure Path: No Breath to Cry (Season of Ghosts 3), Haunting the Living",
+      "authors": "",
+      "license": "OGL",
+      "remaster": false
+    }
+  }
+}

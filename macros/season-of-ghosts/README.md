@@ -197,6 +197,28 @@ The whole of Act 3 — winter — in one window: the clock and the three chapter
   Terror menu), the whole Karahai fortress from the village through C22, and the aftermath — the
   warding bell spared or destroyed, the Eternal Lantern relit, and the preparation-points cash-out
   that decides Willowshore's fate.
+- **Chapter 10 › Spirits — the spirit powers on the tokens.** *Transmigrate* puts a
+  **Transmigrated** PF2e effect on each PC's actor. That effect gives low-light vision, or
+  darkvision if the ancestry already has low-light vision (picked automatically), and +2
+  against disease, poison and sleep. Each PC picks two minor powers and one major power, and
+  each pick becomes a *Spirit Power* effect on the actor. Changing a pick swaps that effect;
+  Undying Flesh takes its damage type from the console. **Use** does one of three things:
+  - A self power (Passion, Dematerialize, Flickering Figure, Flight, Resist Death) gets its
+    timed effect and spends its use.
+  - A target power posts its save at the PC's spirit DC (the higher of class DC and spell DC).
+    You then pick the degree, and the console applies the conditions, timed effects and
+    immunity to the tokens you have targeted.
+  - Sap Life posts its 4d6 void damage, and on a hit heals the PC 10 HP.
+
+  Soul Degradation's stage is the effect's badge: weakness 5 or 10 to vitality, and a stun note
+  on critical failures from stage 3. *Daily preparations* gives back once-per-day uses.
+  *Create effects* builds all 34 effects as world Items (Items › No Breath to Cry — Spirit
+  Powers) for dragging by hand, and they're also in [`spirit-powers/`](spirit-powers/) as
+  importable JSON for a GM who doesn't use the console. These effect items are the one place this
+  console writes to documents, because a buff has to be on the token to work. Picks and uses stay
+  in the setting.
+
+![The Spirits tab: three PCs transmigrated, a Grudge waiting for its result](../../screenshots/season-of-ghosts/no-breath-to-cry-spirits.png)
 
 ![The Karahai fortress tab, mid-raid](../../screenshots/season-of-ghosts/no-breath-to-cry-console.png)
 

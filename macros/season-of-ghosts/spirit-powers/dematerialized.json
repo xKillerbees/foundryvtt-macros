@@ -1,0 +1,53 @@
+{
+  "name": "Dematerialized",
+  "type": "effect",
+  "img": "icons/svg/invisible.svg",
+  "system": {
+    "slug": "effect-nbtc-dematerialized",
+    "description": {
+      "value": "<p>You are incorporeal: you can't touch or be touched by corporeal things, and can move through solid objects (ending your turn inside one is not allowed). Sustain to keep it, to a maximum of 5 rounds.</p><p>While Karahai's warding bell rings, incorporeal creatures can't pass through walls, floors or roofs.</p>",
+      "gm": ""
+    },
+    "rules": [
+      {
+        "key": "ActorTraits",
+        "add": [
+          "incorporeal"
+        ]
+      },
+      {
+        "key": "RollOption",
+        "domain": "all",
+        "option": "incorporeal"
+      }
+    ],
+    "duration": {
+      "value": 1,
+      "unit": "rounds",
+      "expiry": "turn-end",
+      "sustained": true
+    },
+    "badge": null,
+    "level": {
+      "value": 9
+    },
+    "start": {
+      "value": 0,
+      "initiative": null
+    },
+    "tokenIcon": {
+      "show": true
+    },
+    "traits": {
+      "value": [],
+      "otherTags": []
+    },
+    "unidentified": false,
+    "publication": {
+      "title": "Pathfinder Adventure Path: No Breath to Cry (Season of Ghosts 3), Haunting the Living",
+      "authors": "",
+      "license": "OGL",
+      "remaster": false
+    }
+  }
+}

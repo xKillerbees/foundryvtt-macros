@@ -88,6 +88,50 @@ function slugFor(name) {
   return String(name).trim().toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
 }
 
+/* Embedded items as PF2e effects and conditions use them: a collection with
+   find/filter/get, documents that update and delete themselves, and the
+   actor's create/deleteEmbeddedDocuments writing through to it. Every write
+   is logged, since out here the token can't show the effect. */
+let embeddedSeq = 0;
+function stubEmbed(actor, data) {
+  const doc = JSON.parse(JSON.stringify(data));
+  doc.id = doc._id = `emb${++embeddedSeq}`;
+  doc.actor = actor;
+  doc.update = (changes) => {
+    for (const [path, v] of Object.entries(changes)) {
+      const keys = path.split("."), last = keys.pop();
+      keys.reduce((o, k) => (o[k] ??= {}), doc)[last] = v;
+    }
+    console.log("[item.update]", actor.name, doc.name, changes);
+    return Promise.resolve(doc);
+  };
+  doc.delete = () => actor.deleteEmbeddedDocuments("Item", [doc.id]);
+  return doc;
+}
+function stubItemsOf(actor) {
+  const list = [];
+  list.get = (id) => list.find(i => i.id === id) ?? null;
+  actor.createEmbeddedDocuments = (type, data) => {
+    const docs = data.map(d => stubEmbed(actor, d));
+    list.push(...docs);
+    console.log("[embedded.create]", actor.name, docs.map(d => d.name));
+    actor.__changed?.();
+    return Promise.resolve(docs);
+  };
+  actor.deleteEmbeddedDocuments = (type, ids) => {
+    const gone = list.filter(i => ids.includes(i.id));
+    for (const g of gone) list.splice(list.indexOf(g), 1);
+    console.log("[embedded.delete]", actor.name, gone.map(d => d.name));
+    actor.__changed?.();
+    return Promise.resolve(gone);
+  };
+  actor.increaseCondition = (slug, { value } = {}) => {
+    console.log("[condition]", actor.name, slug, value ?? "");
+    return Promise.resolve(null);
+  };
+  return list;
+}
+
 class StubActor {
   constructor(spec, i) {
     this.id = `pc${i + 1}`;
@@ -147,10 +191,31 @@ class StubActor {
     };
     /* Character sheets don't exist out here, so opening one is a log line. */
     this.sheet = { render: () => console.log("[sheet]", this.name) };
+    this.update = (data) => { console.log("[actor.update]", this.name, data); return Promise.resolve(this); };
+    /* Effects, ancestry vision and the spirit DC, only for a fixture that asks
+       (`__spirits`): other macros read actor.items or system.attributes in
+       their own ways, and their screenshots shouldn't shift because of this. */
+    if (globalThis.__previewSeed?.__spirits) {
+      this.items = stubItemsOf(this);
+      this.ancestry = { name: spec.ancestry, system: { vision: spec.vision ?? "normal" } };
+      this.system.attributes = { classOrSpellDC: { value: spec.dc ?? 24 }, hp: { value: 70, max: 88 } };
+    }
   }
 }
 
 const ACTORS = SAMPLE_PCS.map((s, i) => new StubActor(s, i));
+
+/* A fixture's `__spirits` lists PC slots already transmigrated in No Breath to
+   Cry, so the Spirits tab opens on a party mid-chapter. Only the slugs matter:
+   the console reads state off the effect's slug and badge. The first carries
+   Soul Degradation 2. */
+for (const i of globalThis.__previewSeed?.__spirits ?? []) {
+  const a = ACTORS[i];
+  if (!a) continue;
+  a.items.push(stubEmbed(a, { type: "effect", name: "Transmigrated", system: { slug: "effect-nbtc-transmigrated" } }));
+  if (i === 0) a.items.push(stubEmbed(a, { type: "effect", name: "Soul Degradation",
+    system: { slug: "effect-nbtc-soul-degradation", badge: { type: "counter", value: 2 } } }));
+}
 
 /* Player-owned, but not party members: a summoner's eidolon and the sort of
    utility actor that accumulates in a long-running world. A macro that scans
@@ -1068,6 +1133,8 @@ const STUB_WORLD_ITEMS = WHI_ITEMS.map(([id, name]) => ({
   id, name, sheet: { render: () => console.log("[sheet]", name) }
 }));
 const itemCollection = {
+  find: (fn) => STUB_WORLD_ITEMS.find(fn),
+  filter: (fn) => STUB_WORLD_ITEMS.filter(fn),
   get: (id) => STUB_WORLD_ITEMS.find(i => i.id === id) ?? null,
   getName: (name) => STUB_WORLD_ITEMS.find(i => i.name === name) ?? null,
   [Symbol.iterator]: () => STUB_WORLD_ITEMS[Symbol.iterator]()
@@ -1095,7 +1162,7 @@ const PREVIEW_PLAYER = globalThis.__previewPlayer ?? null;
    same `changes` shape Foundry sends, which is how a player-facing board
    relays a request to the GM without a registered socket namespace. */
 function stubUser(spec) {
-  const u = { flags: {}, ...spec };
+  const u = { flags: {}, targets: new Set(), ...spec };
   u.getFlag = (scope, key) => u.flags?.[scope]?.[key];
   u.setFlag = async (scope, key, value) => {
     (u.flags[scope] ??= {})[key] = value;
@@ -1160,6 +1227,8 @@ globalThis.game = {
   macros: macroCollection,
   scenes: sceneCollection,
   items: itemCollection,
+  folders: [],
+  time: { worldTime: 0 },
   packs: [],   /* no compendiums out here; the world lookup is what's exercised */
   settings: {
     settings: settingDefs,
@@ -1236,6 +1305,22 @@ globalThis.ChatMessage = {
 };
 
 globalThis.Dialog = { confirm: () => Promise.resolve(false) };
+
+/* World Item and Folder creation, for macros that build items for the GM to drag. */
+let worldSeq = 0;
+globalThis.Folder = {
+  create: (data) => { const f = { ...data, id: `fold${++worldSeq}` }; game.folders.push(f); console.log("[folder.create]", f.name); return Promise.resolve(f); }
+};
+globalThis.Item = {
+  createDocuments: (list) => {
+    const docs = list.map(d => ({ ...foundry.utils.deepClone(d), id: `witem${++worldSeq}`, sheet: { render: () => {} },
+      toObject() { const o = foundry.utils.deepClone({ ...this }); delete o.toObject; delete o.sheet; return o; } }));
+    STUB_WORLD_ITEMS.push(...docs);
+    console.log("[item.create]", docs.length, "world items");
+    return Promise.resolve(docs);
+  },
+  updateDocuments: (list) => { console.log("[item.update]", list.length, "world items"); return Promise.resolve(list); }
+};
 
 /* Enough of Roll for macros that roll a die and read .total. Seeded so a
    capture of a rolled result is reproducible rather than flickering. */

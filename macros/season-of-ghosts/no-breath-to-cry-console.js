@@ -7,7 +7,8 @@
    Runs the whole of winter: the attrition clock that draws down the town's
    Hope / Food / Security pools, Chapter 8's three fights and Heh Shan-Bao's
    dream, Chapter 9's seventy-two-day timeline and the two rituals' research,
-   and Chapter 10's Terror-driven raid on Karahai.
+   and Chapter 10's Terror-driven raid on Karahai, with the transmigrated PCs'
+   spirit powers and Soul Degradation kept as PF2e effects on their actors.
    ============================================================================ */
 
 const WNR_NS = "world";
@@ -82,6 +83,7 @@ const CHAPTERS = {
     subs: [
       { key: "terror", label: "Terror", sub: "the engine", icon: "fa-face-frown-open" },
       { key: "fortress", label: "Karahai", sub: "village and fort", icon: "fa-tower-observation" },
+      { key: "spirits", label: "Spirits", sub: "powers on the tokens", icon: "fa-wand-magic-sparkles" },
       { key: "after", label: "Aftermath", sub: "the lantern relit", icon: "fa-sun" }
     ]
   }
@@ -1063,6 +1065,7 @@ const CH9_PIECES = [
     ],
     phases: [
       "The Cast: as the flames bake them in their clay shells, a baleful voice resembling Governor Heh's orders them to give in to desire and be consumed by emotion. Have the players describe their characters' strongest feelings — these guide the ghostly powers they gain in modern Shenmen (Haunting the Living, Chapter 10). They do NOT wake in the living world.",
+      "Placing the party: use the module's Between Life and Death scene — its eight teleport regions join the B1–B4 corridor ends into the loop (the smaller Borderland scene has none). The PCs wake in the 30-by-60-foot central chamber: put their tokens on the open floor just east of the altar (scene x 4400–4800, y 2600–3400 on the 200-pixel grid), clear of the sliding doors in the middle of the north and south walls, where the kagekumas arrive. One kagekuma starts just behind the chamber's west wall. The module's portal tile already sits on the altar — hide it until the portal forms. (Placement is the console's reading of the book; the book only says they wake in the chamber.)",
       "The Borderland: DC 22 Arcana or DC 22 Occultism identifies the crumb catcher. Sliding doors: Hardness 5, 20 HP (BT 10); their carved holes allow only greater cover, not full line of sight. The whole borderland is a closed loop (B1–B4).",
       "The Portal: during each round, a shimmering aura above the altar grows clearer, transforming into a portal to Dawnstep Bridge.",
       "Through the Portal: once the last kagekuma is slain, the portal solidifies. Stepping through completes the transmigration (80 XP) and begins Chapter 10."
@@ -1137,7 +1140,7 @@ const CH10_AREAS = [
     tone: "slate",
     checks: ["DC 25 Athletics", "DC 10 Athletics", "DC 20 Acrobatics", "DC 25 Thievery"],
     text: "Outer wall 25 ft high — DC 25 Athletics to Climb; the steeply sloped roof rises to 40 ft — DC 10 Athletics to clamber along. Arrow slits: a Small creature Squeezes through with DC 20 Acrobatics; Tiny fits without trouble. Gates are thick wood reinforced with iron, functioning as iron portcullises; each can be locked — four DC 25 Thievery checks to Pick the Lock; they remain unlocked until the Terror thresholds. Doors are reinforced wood. While the warding bell rings, walls, floors and roofs cannot be passed through by incorporeal creatures (including Dematerialize) — doors and gates can, as a 3-action activity with the move trait. Teach the wall-vs-door rule early; it is the chapter's key tactical fact. Combat note: exorcists and shrine maidens open with Holy Water, Heal, Vitality Lash and other anti-undead attacks — which do nothing against phantoms; they adapt mid-fight. Play the first wasted round. If a spellcaster learns this and survives, word spreads and no one in the fortress repeats the mistake — kill every witness and you can farm it twice. No NPC in this act has Banishment.",
-    note: "Haunting the Living spirit powers (minor and major, including Dematerialize) live in a separate sidebar — print them before the session; players will want the list at the table. Gear comes with the party; damage to equipment persists normally."
+    note: "Haunting the Living spirit powers (minor and major, including Dematerialize) run from the Spirits tab: Transmigrate puts the effects on each PC's actor, picks swap them, and Use applies or posts each power. Gear comes with the party; damage to equipment persists normally."
   },
   {
     id: "C1",
@@ -1504,6 +1507,267 @@ const CH10_AFTER = [
    (`world.sogFallDowntime.pools`); this console reads them live and writes
    attrition and event-driven changes straight back, so there is one source of
    truth and the campaign tracker's rollup stays correct. */
+/* ==========================================================================
+   SPIRIT POWERS — Haunting the Living (Chapter 10; adventure toolbox, book pp. 78–81)
+   Once transmigrated, each PC is an ectoplasmic soul: low-light vision (or
+   darkvision), +2 against disease/poison/sleep/paralysis, Soul Degradation in
+   place of wounded, and two minor + one major spirit power, reselected at each
+   daily preparation. Spirit power DCs use the higher of class DC and spell DC,
+   which PF2e already keeps as `attributes.classOrSpellDC`.
+
+   Everything between the SPIRIT-EFFECTS markers is pure data — no Foundry
+   calls — so tools/spirit-effects/export.mjs can evaluate it outside Foundry
+   and write the same effects as importable JSON (macros/season-of-ghosts/
+   spirit-powers/). Edit the effects here; never hand-edit the JSON.
+   ========================================================================== */
+/* SPIRIT-EFFECTS:BEGIN */
+const SPIRIT_FOLDER = "No Breath to Cry — Spirit Powers";
+const SPIRIT_SOURCE = "Pathfinder Adventure Path: No Breath to Cry (Season of Ghosts 3), Haunting the Living";
+const SPIRIT_DC = "resolve(@actor.system.attributes.classOrSpellDC.value)";
+/* PF2e condition item ids (packs/conditions), read from the system repo. */
+const CONDITION_IDS = {
+  clumsy: "i3OJZU2nk64Df3xm", drained: "4D2KBtexWXa6oUMR", enfeebled: "MIRkyAjyBeXivMa7",
+  frightened: "TBSHQspnbcqxsmjL", slowed: "xYTAsEpcJE1Ccni3", stunned: "dfCMdR4wnpbYNTix",
+  paralyzed: "6uEgoh53GbXuHpTF", prone: "j91X7x0XSomq8d60", fleeing: "sDPxOjQ9kx2RZE8D",
+  unconscious: "fBnFDH2MTzgFijKf", concealed: "DmAIPqOBomZ7H95W", "off-guard": "AJh5ex99aV6VTggg"
+};
+const condUuid = (c) => `Compendium.pf2e.conditionitems.Item.${CONDITION_IDS[c]}`;
+const condLink = (c, v) => `@UUID[${condUuid(c)}]{${c[0].toUpperCase()}${c.slice(1)}${v ? ` ${v}` : ""}}`;
+const grantCond = (c, v) => ({
+  key: "GrantItem", uuid: condUuid(c),
+  ...(v ? { alterations: [{ mode: "override", property: "badge-value", value: v }] } : {})
+});
+
+/* The powers. kind: passive (the held effect does the work), self (Use applies
+   a timed effect to the PC), target (Use posts the save; a degree applies to
+   the GM's targeted tokens), roll (Use posts a roll). `freq` is the book's
+   frequency; `spells` marks the once-per-day innate spell choice.
+   `on` maps a degree to what lands on the target: conditions applied directly
+   (they tick down the normal way) and/or an effect slug. */
+const SPIRIT_POWERS = [
+  { key: "curiosity", tier: "minor", name: "Curiosity", actions: 2, kind: "target", immune: "permanent",
+    traits: "divination, linguistic, mental, occult", img: "icons/svg/eye.svg",
+    text: "Touch an adjacent living creature as your hand passes through it. Will save; afterwards it is immune to this power.",
+    degrees: {
+      cs: "Unaffected.",
+      s: "You sense vague surface thoughts and learn whether its Intelligence modifier is higher than, equal to, or lower than yours.",
+      f: "As success, and you pose one telepathic question. It can attempt Deception against your spirit DC: on a success you learn nothing, on a critical success it feeds you a false answer you believe.",
+      cf: "As failure, and once the question is resolved it forgets the whole exchange."
+    }, on: {} },
+  { key: "delusion", tier: "minor", name: "Delusion", kind: "passive", spells: ["hallucinatory terrain", "illusory creature", "illusory object"],
+    traits: "auditory, illusion, occult, olfactory, visual", img: "icons/svg/daze.svg",
+    text: "+2 status bonus to Deception. Once per day, cast hallucinatory terrain, illusory creature or illusory object as a 5th-rank innate occult spell. To the living (unless undead or seeing through illusions) the figments are macabre: blood, bone and shadow, speech as shrieks or growls." },
+  { key: "duty", tier: "minor", name: "Duty", actions: 2, kind: "target", immune: "permanent",
+    traits: "enchantment, incapacitation, linguistic, mental, occult", img: "icons/svg/sound.svg",
+    text: "Whisper to a creature within 30 feet you can see. Will save; afterwards it is immune to this power.",
+    degrees: {
+      cs: "It hears you but is unaffected.",
+      s: "It is unnerved: frightened 1.",
+      f: "It follows your suggested, reasonable-seeming course of action for 1 minute, until done, or until it becomes self-destructive.",
+      cf: "As failure, but for 1 hour."
+    }, on: { s: { cond: [["frightened", 1]] }, f: { effect: "duty-compelled" }, cf: { effect: "duty-compelled", hours: 1 } } },
+  { key: "love", tier: "minor", name: "Love", kind: "passive",
+    traits: "divination, mental, occult", img: "icons/svg/pawprint.svg",
+    text: "You can ask questions of, receive answers from, and use Diplomacy with animals. +1 status bonus to Will saves while a trusted ally (such as another PC) is within 30 feet; +2 if it is an ally you love. Toggle these on the effect." },
+  { key: "obsession", tier: "minor", name: "Obsession", kind: "passive", spells: ["animate rope", "animated assault", "telekinetic haul"],
+    traits: "evocation, occult", img: "icons/svg/net.svg",
+    text: "Cast telekinetic projectile at will as an innate occult cantrip. Once per day, cast animate rope, animated assault or telekinetic haul as a 5th-rank innate occult spell." },
+  { key: "passion", tier: "minor", name: "Passion", actions: 2, kind: "self", effect: "passion-active",
+    traits: "evocation, fire, occult", img: "icons/svg/fire.svg",
+    text: "For 1 minute you burn: bright light 40 feet (dim 40 more), melee Strikes deal 1d6 extra fire, resistance 10 to fire, and the Reactive Scorch reaction (trigger: a creature Strikes you; it takes 2d6 fire, basic Reflex save)." },
+  { key: "spite", tier: "minor", name: "Spite", actions: 2, kind: "target", immune: "permanent",
+    traits: "curse, necromancy, occult", img: "icons/svg/blood.svg",
+    text: "Point at a creature within 30 feet you can see. Will save; afterwards it is immune to this power.",
+    degrees: {
+      cs: "Unaffected.",
+      s: "Its skin itches for 1 minute: each turn it doesn't spend an action scratching, it is off-guard until the start of its next turn.",
+      f: "Painful lesions and sores: enfeebled 2, clumsy 2 and drained 2 for 24 hours.",
+      cf: "As failure, and slowed 1 for the duration."
+    }, on: { s: { effect: "spite-itch" }, f: { effect: "spite-lesions" }, cf: { effect: "spite-lesions-crit" } } },
+
+  { key: "chilling", tier: "major", name: "Chilling Paralysis", actions: 2, kind: "target", freq: "hour", save: "fortitude", strike: true,
+    traits: "cold, incapacitation, necromancy, occult", img: "icons/svg/frozen.svg",
+    text: "Make a melee weapon or unarmed Strike. On a hit, as well as the Strike's normal effects, the target attempts a Fortitude save.",
+    degrees: {
+      cs: "Unaffected.",
+      s: "Slowed 1 until the end of its next turn.",
+      f: "Paralyzed for 1 round, then slowed 1 for 1 round.",
+      cf: "Paralyzed for 1 minute; it saves again at the end of each of its turns, the DC dropping by 1 per attempt. Once free, slowed 1 for 1 round."
+    }, on: { s: { effect: "chilling-shiver" }, f: { effect: "chilling-frozen" }, cf: { effect: "chilling-frozen-solid" } } },
+  { key: "dematerialize", tier: "major", name: "Dematerialize", actions: 2, kind: "self", freq: "day", effect: "dematerialized",
+    traits: "necromancy, occult", img: "icons/svg/invisible.svg",
+    text: "You become incorporeal for 1 round and can Sustain it for up to 5 rounds. (Karahai's warding bell stops incorporeal creatures passing through walls while it rings.)" },
+  { key: "flicker", tier: "major", name: "Flickering Figure", actions: 1, kind: "self", freq: "day", effect: "flickering-figure",
+    traits: "illusion, occult, visual", img: "icons/svg/cowled.svg",
+    text: "For 10 minutes you're translucent and shimmer into your surroundings: concealed, and you can use that concealment to Hide." },
+  { key: "flight", tier: "major", name: "Flight", actions: 2, kind: "self", freq: "day", effect: "spirit-flight",
+    traits: "occult, transmutation", img: "icons/svg/wing.svg",
+    text: "For 10 minutes you gain a fly Speed equal to your Speed or 30 feet, whichever is greater." },
+  { key: "grudge", tier: "major", name: "Grudge", actions: 1, kind: "target", immune: "24h",
+    traits: "emotion, enchantment, fear, incapacitation, mental, occult", img: "icons/svg/terror.svg",
+    text: "A creature within 30 feet that's aware of you sees your face twist into a visage of hatred (not visual — it reaches the mind however it must). Will save; afterwards it is immune to Grudge for 24 hours.",
+    degrees: {
+      cs: "Unaffected.",
+      s: "Frightened 1.",
+      f: "Frightened 2, falls prone, and is fleeing for as long as it stays frightened.",
+      cf: "Faints: unconscious. It is frightened 2, and fleeing once it wakes."
+    }, on: { s: { cond: [["frightened", 1]] }, f: { cond: [["frightened", 2], ["prone"], ["fleeing"]] }, cf: { cond: [["unconscious"], ["frightened", 2], ["fleeing"]] } } },
+  { key: "resist", tier: "major", name: "Resist Death", kind: "self", effect: "resist-death",
+    traits: "necromancy, occult", img: "icons/svg/holy-shield.svg",
+    text: "The next time within 24 hours that you would drop to 0 Hit Points, you drop to 10 Hit Points instead and are exposed to Soul Degradation." },
+  { key: "river", tier: "major", name: "River's Reflection", actions: 1, kind: "roll",
+    traits: "manipulate, metamagic", img: "icons/svg/regen.svg",
+    text: "If your next action is to Cast a Spell with the vitality or void (positive or negative) trait, its effects on living and undead targets are reversed: vitality damage becomes void and vice versa, and healing swaps between living and undead." },
+  { key: "sap", tier: "major", name: "Sap Life", actions: 2, kind: "roll", strike: true,
+    traits: "necromancy, void, occult", img: "icons/svg/degen.svg",
+    text: "Make an unarmed Strike. On a hit you deal 4d6 void damage and regain 10 Hit Points." },
+  { key: "undying", tier: "major", name: "Undying Flesh", kind: "passive",
+    traits: "abjuration, occult", img: "icons/svg/mage-shield.svg",
+    text: "Choose bludgeoning, piercing or slashing: resistance 10 to that damage type. Once chosen, the choice doesn't change." }
+];
+const spiritPower = (k) => SPIRIT_POWERS.find(p => p.key === k);
+
+function spiritEffectSources() {
+  const UNLIMITED = { value: -1, unit: "unlimited", expiry: null, sustained: false };
+  const dur = (value, unit, expiry = "turn-start", sustained = false) => ({ value, unit, expiry, sustained });
+  const fx = (slug, name, img, description, duration, rules = [], badge = null) => ({
+    name, type: "effect", img,
+    system: {
+      slug: `effect-nbtc-${slug}`,
+      description: { value: description, gm: "" },
+      rules, duration, badge,
+      level: { value: 9 },
+      start: { value: 0, initiative: null },
+      tokenIcon: { show: true },
+      traits: { value: [], otherTags: [] },
+      unidentified: false,
+      publication: { title: SPIRIT_SOURCE, authors: "", license: "OGL", remaster: false }
+    }
+  });
+  const p = (...lines) => lines.map(l => `<p>${l}</p>`).join("");
+  const degreeList = (d) => `<ul>${[["cs", "Critical Success"], ["s", "Success"], ["f", "Failure"], ["cf", "Critical Failure"]]
+    .map(([k, l]) => `<li><strong>${l}</strong> ${d[k]}</li>`).join("")}</ul>`;
+
+  const out = [];
+
+  /* the state itself */
+  out.push(fx("transmigrated", "Transmigrated", "icons/svg/aura.svg", p(
+    "<strong>Ectoplasmic soul.</strong> Semi-solid, shimmering at the edges; a living creature, still hurt by void damage and healed by vitality.",
+    "<strong>Undead Vision.</strong> Low-light vision, or darkvision if your ancestry already has low-light vision.",
+    "<strong>Transmigrated Survival.</strong> You never gain the wounded condition: each time you recover from dying you're exposed to Soul Degradation instead. If you die while transmigrated you wake, alive, in the Willowshore mindscape with doomed 1.",
+    "<strong>Transmigrated Protection.</strong> +2 circumstance bonus to saves (or other defenses) against disease, poison, sleep and anything that would make you paralyzed.",
+    "<strong>Spirit powers.</strong> Two minor and one major, reselected at daily preparations. Their DC is the higher of your class DC and spell DC (@Check[will|dc:" + SPIRIT_DC + "|name:Spirit DC]); attack rolls use that DC − 10."
+  ), UNLIMITED, [
+    { key: "ChoiceSet", flag: "vision", rollOption: "transmigrated-vision", prompt: "Does your ancestry already have low-light vision?",
+      choices: [{ label: "No — gain low-light vision", value: "low-light-vision" }, { label: "Yes — gain darkvision", value: "darkvision" }] },
+    { key: "Sense", selector: "low-light-vision", predicate: ["transmigrated-vision:low-light-vision"] },
+    { key: "Sense", selector: "darkvision", predicate: ["transmigrated-vision:darkvision"] },
+    { key: "FlatModifier", selector: "saving-throw", type: "circumstance", value: 2, label: "Transmigrated Protection",
+      predicate: [{ or: ["item:trait:disease", "item:trait:poison", "item:trait:sleep", "origin:item:trait:disease", "origin:item:trait:poison", "origin:item:trait:sleep"] }] },
+    { key: "RollNote", selector: "saving-throw", title: "Transmigrated Protection",
+      text: "+2 circumstance against disease, poison, sleep and paralysis. Disease, poison and sleep apply on their own; add it by hand against an effect that would paralyze you." }
+  ]));
+
+  out.push(fx("soul-degradation", "Soul Degradation", "icons/svg/skull.svg", p(
+    "<strong>Curse 7</strong> (rare, curse, magical). Your sense of self is subsumed by ghostly desires. It doesn't change with time: each time you recover from dying while transmigrated (and when certain Chapter 10 events say so) attempt @Check[will|dc:23|name:Soul Degradation]; on a failure raise the stage.",
+    "<strong>Stage 1</strong> weakness 5 to vitality. <strong>Stage 2</strong> weakness 10 to vitality. <strong>Stages 3–5</strong> as stage 2, and each critical failure on an attack roll or skill check leaves you stunned 1. <strong>Stage 6</strong> you become an unthinking haunt looping a few actions, out of the player's control until the curse is removed or the ritual ends.",
+    "Ends completely the moment transmigration ends. Set the stage with the badge."
+  ), UNLIMITED, [
+    { key: "Weakness", type: "vitality", value: "min(10, 5 * @item.badge.value)" },
+    { key: "RollNote", selector: ["attack-roll", "skill-check"], outcome: ["criticalFailure"], title: "Soul Degradation",
+      text: `You obsess over the failure: ${condLink("stunned", 1)}.`, predicate: [{ gte: ["self:effect:nbtc-soul-degradation", 3] }] },
+    { key: "RollNote", selector: "all", title: "Soul Degradation 6",
+      text: "You are an unthinking haunt — the GM runs you.", predicate: [{ gte: ["self:effect:nbtc-soul-degradation", 6] }] }
+  ], { type: "counter", value: 1, min: 1, max: 6, labels: ["Stage 1", "Stage 2", "Stage 3", "Stage 4", "Stage 5", "Stage 6"], loop: false }));
+
+  /* one held effect per power — on the PC until daily preparations */
+  for (const pw of SPIRIT_POWERS) {
+    const head = `<strong>${pw.tier === "minor" ? "Minor" : "Major"} spirit power</strong>${pw.actions ? ` · ${pw.actions === 1 ? "1 action" : `${pw.actions} actions`}` : ""}${pw.freq ? ` · once per ${pw.freq}` : ""} · <em>${pw.traits}</em>`;
+    const save = pw.degrees ? `<p>@Check[${pw.save ?? "will"}|dc:${SPIRIT_DC}|name:${pw.name}]${pw.strike ? " — after the Strike hits." : ""}</p>${degreeList(pw.degrees)}` : "";
+    const extra = pw.key === "sap" ? "<p>@Damage[4d6[void]] · regain 10 Hit Points.</p>" : "";
+    const rules = [];
+    if (pw.key === "delusion") rules.push({ key: "FlatModifier", selector: "deception", type: "status", value: 2, label: "Delusion" });
+    if (pw.key === "love") {
+      rules.push({ key: "RollOption", domain: "all", option: "spirit-love-trusted", toggleable: true, label: "Love: trusted ally within 30 feet" });
+      rules.push({ key: "RollOption", domain: "all", option: "spirit-love-loved", toggleable: true, label: "Love: an ally you love within 30 feet" });
+      rules.push({ key: "FlatModifier", selector: "will", type: "status", value: 1, label: "Love", predicate: ["spirit-love-trusted"] });
+      rules.push({ key: "FlatModifier", selector: "will", type: "status", value: 2, label: "Love", predicate: ["spirit-love-loved"] });
+    }
+    if (pw.key === "undying") {
+      rules.push({ key: "ChoiceSet", flag: "undyingFlesh", prompt: "Undying Flesh: resist which damage type?",
+        choices: [{ label: "Bludgeoning", value: "bludgeoning" }, { label: "Piercing", value: "piercing" }, { label: "Slashing", value: "slashing" }] });
+      rules.push({ key: "Resistance", type: "{item|flags.pf2e.rulesSelections.undyingFlesh}", value: 10 });
+    }
+    out.push(fx(`power-${pw.key}`, `Spirit Power: ${pw.name}`, pw.img, `<p>${head}</p><p>${pw.text}</p>${save}${extra}<p><em>Held until your next daily preparations.</em></p>`, UNLIMITED, rules));
+  }
+
+  /* timed self effects */
+  out.push(fx("passion-active", "Passion (burning)", "icons/svg/fire.svg", p(
+    "You burn in flames of your chosen colour: bright light 40 feet and dim light 40 feet beyond. Melee Strikes deal 1d6 extra fire damage; resistance 10 to fire.",
+    "<strong>Reactive Scorch</strong> [reaction] <strong>Trigger</strong> A creature Strikes you. <strong>Effect</strong> @Damage[2d6[fire]|options:area-damage] — basic @Check[reflex|dc:" + SPIRIT_DC + "|basic:true|name:Reactive Scorch]."
+  ), dur(1, "minutes"), [
+    { key: "DamageDice", selector: "strike-damage", diceNumber: 1, dieSize: "d6", damageType: "fire", label: "Passion", predicate: ["item:melee"] },
+    { key: "Resistance", type: "fire", value: 10 },
+    { key: "TokenLight", value: { bright: 40, dim: 80, color: "#ff6a1f", alpha: 0.45, animation: { type: "torch", speed: 3, intensity: 3 } } }
+  ]));
+  out.push(fx("dematerialized", "Dematerialized", "icons/svg/invisible.svg", p(
+    "You are incorporeal: you can't touch or be touched by corporeal things, and can move through solid objects (ending your turn inside one is not allowed). Sustain to keep it, to a maximum of 5 rounds.",
+    "While Karahai's warding bell rings, incorporeal creatures can't pass through walls, floors or roofs."
+  ), dur(1, "rounds", "turn-end", true), [
+    { key: "ActorTraits", add: ["incorporeal"] },
+    { key: "RollOption", domain: "all", option: "incorporeal" }
+  ]));
+  out.push(fx("flickering-figure", "Flickering Figure", "icons/svg/cowled.svg", p(
+    "You shimmer into your surroundings: concealed, and you can use this concealment to Hide."
+  ), dur(10, "minutes"), [grantCond("concealed")]));
+  out.push(fx("spirit-flight", "Flight (spirit)", "icons/svg/wing.svg", p(
+    "Fly Speed equal to your Speed or 30 feet, whichever is greater. Maybe you leave a flickering trail."
+  ), dur(10, "minutes"), [
+    { key: "BaseSpeed", selector: "fly", value: "max(30, @actor.system.attributes.speed.value)" }
+  ]));
+  out.push(fx("resist-death", "Resist Death", "icons/svg/holy-shield.svg", p(
+    "The next time you would be reduced to 0 Hit Points, you're reduced to 10 Hit Points instead and exposed to Soul Degradation. Remove this effect once it triggers."
+  ), dur(24, "hours", "turn-start"), [
+    { key: "RollNote", selector: "all", title: "Resist Death", text: "At 0 HP: stay at 10 HP instead, save against Soul Degradation, then remove Resist Death." }
+  ]));
+
+  /* what lands on the target */
+  out.push(fx("duty-compelled", "Duty: Compelled", "icons/svg/sound.svg", p(
+    "A whisper from the dead: this creature follows the suggested course of action until the duration ends, the task is done, or it turns self-destructive. (Critical failure: 1 hour.)"
+  ), dur(1, "minutes")));
+  out.push(fx("spite-itch", "Spite: Itching", "icons/svg/blood.svg", p(
+    `Skin itches uncontrollably. Each turn this creature doesn't spend an action scratching, it is ${condLink("off-guard")} until the start of its next turn.`
+  ), dur(1, "minutes"), [
+    { key: "RollOption", domain: "all", option: "spite-scratched", toggleable: true, label: "Spite: scratched this turn" },
+    { key: "FlatModifier", selector: "ac", type: "circumstance", value: -2, label: "Spite: itching (off-guard)", predicate: [{ not: "spite-scratched" }] }
+  ]));
+  out.push(fx("spite-lesions", "Spite: Lesions", "icons/svg/blood.svg", p(
+    `Painful lesions and unsightly sores: ${condLink("enfeebled", 2)}, ${condLink("clumsy", 2)} and ${condLink("drained", 2)} for 24 hours.`
+  ), dur(24, "hours"), [grantCond("enfeebled", 2), grantCond("clumsy", 2), grantCond("drained", 2)]));
+  out.push(fx("spite-lesions-crit", "Spite: Lesions (critical)", "icons/svg/blood.svg", p(
+    `As Spite: Lesions, and ${condLink("slowed", 1)}: ${condLink("enfeebled", 2)}, ${condLink("clumsy", 2)}, ${condLink("drained", 2)} and ${condLink("slowed", 1)} for 24 hours.`
+  ), dur(24, "hours"), [grantCond("enfeebled", 2), grantCond("clumsy", 2), grantCond("drained", 2), grantCond("slowed", 1)]));
+  out.push(fx("chilling-shiver", "Chilling Paralysis: Shivering", "icons/svg/frozen.svg", p(
+    `Shivering and quaking: ${condLink("slowed", 1)} until the end of its next turn.`
+  ), dur(1, "rounds", "turn-end"), [grantCond("slowed", 1)]));
+  out.push(fx("chilling-frozen", "Chilling Paralysis: Frozen", "icons/svg/frozen.svg", p(
+    `${condLink("paralyzed")} for 1 round, then ${condLink("slowed", 1)} for 1 round — when this ends, apply Chilling Paralysis: Shivering.`
+  ), dur(1, "rounds", "turn-end"), [grantCond("paralyzed")]));
+  out.push(fx("chilling-frozen-solid", "Chilling Paralysis: Frozen Solid", "icons/svg/frozen.svg", p(
+    `Frozen in place: ${condLink("paralyzed")} for up to 1 minute. At the end of each of its turns it attempts a new Fortitude save; the DC drops by 1 each attempt (the badge counts attempts). Once it recovers, apply Chilling Paralysis: Shivering.`
+  ), dur(1, "minutes", "turn-end"), [grantCond("paralyzed")], { type: "counter", value: 1, min: 1, max: 10, loop: false }));
+
+  /* immunities */
+  for (const pw of SPIRIT_POWERS.filter(x => x.immune)) {
+    out.push(fx(`immune-${pw.key}`, `Immune: ${pw.name}`, "icons/svg/padlock.svg", p(
+      `This creature has already faced the spirit power ${pw.name} and is immune to it${pw.immune === "24h" ? " for 24 hours" : ""}.`
+    ), pw.immune === "24h" ? dur(24, "hours") : UNLIMITED));
+  }
+  return out;
+}
+/* SPIRIT-EFFECTS:END */
+
+
 const CLOCK = {
   attrition: "Each week of winter: −1d4 Hope, −1 Food, −1 Security. No pool drops below 0.",
   depleted: [
@@ -1708,6 +1972,7 @@ function blankState(pcs) {
     ledger: {},           // card key -> [{ id, item, choice, day, out }] — tracked changes
     weeks: {},            // week -> { troubles, pcs: { pc -> entry }, days: { day -> { pc -> check } }, attrition }
     xp: 0,
+    spirits: { picks: {}, used: {}, spells: {}, pending: null },   // Chapter 10 spirit powers, per PC slot
     log: []
   };
 }
@@ -2482,6 +2747,212 @@ class Winter {
     this.touch();
   }
 
+  /* ----- spirit powers (Chapter 10) -----
+     Picks, daily uses and the pending save live in the setting. What a power
+     does to a creature lives on that creature as a PF2e effect item — that's
+     the one place this console writes to documents, because buffs and debuffs
+     have to be on the token to work. Every effect comes from
+     spiritEffectSources(); a world Item of the same slug (made by "Create
+     effects", perhaps edited by the GM) wins over the built-in copy. */
+  get sp() { return (this.s.spirits ??= { picks: {}, used: {}, spells: {}, pending: null }); }
+  pcActor(i) { const id = this.s.pcs[i]?.actorId; return id ? game.actors.get(id) : null; }
+  spiritDC(i) {
+    const a = this.pcActor(i)?.system?.attributes;
+    return a?.classOrSpellDC?.value || Math.max(a?.classDC?.value ?? 0, a?.spellDC?.value ?? 0) || null;
+  }
+  picks(i) { return (this.sp.picks[i] ??= { minor: ["", ""], major: "", undying: "" }); }
+  pickedPowers(i) { const p = this.picks(i); return [...p.minor, p.major].filter(Boolean); }
+
+  spiritSource(slug) {
+    const full = `effect-nbtc-${slug}`;
+    const world = game.items?.find(it => it.type === "effect" && it.system?.slug === full);
+    const src = world ? world.toObject() : spiritEffectSources().find(e => e.system.slug === full);
+    if (!src) return null;
+    delete src._id; delete src.folder; delete src.sort; delete src.ownership;
+    return src;
+  }
+  actorEffect(actor, slug) { return actor?.items?.find(it => it.type === "effect" && it.system?.slug === `effect-nbtc-${slug}`) ?? null; }
+  async addEffect(actor, slug, tweak) {
+    if (!actor) return null;
+    const src = this.spiritSource(slug);
+    if (!src) return null;
+    tweak?.(src);
+    const old = actor.items.filter(it => it.type === "effect" && it.system?.slug === src.system.slug);
+    if (old.length) await actor.deleteEmbeddedDocuments("Item", old.map(o => o.id));
+    return (await actor.createEmbeddedDocuments("Item", [src]))[0];
+  }
+  async removeEffects(actor, test) {
+    const ids = (actor?.items ?? []).filter(it => it.type === "effect" && test(String(it.system?.slug ?? ""))).map(it => it.id);
+    if (ids.length) await actor.deleteEmbeddedDocuments("Item", ids);
+  }
+
+  /* World Items in one folder, for dragging onto tokens by hand. Re-running
+     updates them in place (matched by slug), so a fixed macro fixes the items. */
+  async createSpiritEffects() {
+    if (!game.user.isGM) return;
+    let folder = game.folders.find(f => f.type === "Item" && f.name === SPIRIT_FOLDER);
+    if (!folder) folder = await Folder.create({ name: SPIRIT_FOLDER, type: "Item", color: "#3d4c59" });
+    const make = [], update = [];
+    for (const src of spiritEffectSources()) {
+      const have = game.items.find(it => it.type === "effect" && it.system?.slug === src.system.slug);
+      if (have) update.push({ _id: have.id, name: src.name, img: src.img, system: src.system, folder: folder.id });
+      else make.push({ ...src, folder: folder.id });
+    }
+    if (make.length) await Item.createDocuments(make);
+    if (update.length) await Item.updateDocuments(update, { diff: false, recursive: false });
+    ui.notifications.info(`Spirit power effects: ${make.length} created, ${update.length} updated — Items › ${SPIRIT_FOLDER}.`);
+    this.render();
+  }
+  spiritEffectCount() {
+    const slugs = new Set(spiritEffectSources().map(e => e.system.slug));
+    return (game.items ?? []).filter(it => it.type === "effect" && slugs.has(it.system?.slug)).length;
+  }
+
+  isTransmigrated(i) { return !!this.actorEffect(this.pcActor(i), "transmigrated"); }
+  async toggleTransmigrated(i) {
+    const actor = this.pcActor(i);
+    if (!actor) return ui.notifications.warn("Link this slot to an actor first (party or assigned character).");
+    if (this.isTransmigrated(i)) {
+      /* Leaving the state ends everything it carried, Soul Degradation included. */
+      await this.removeEffects(actor, s => s.startsWith("effect-nbtc-") && !s.includes("immune-"));
+    } else {
+      const vision = actor.ancestry?.system?.vision;
+      await this.addEffect(actor, "transmigrated", src => {
+        const cs = src.system.rules.find(r => r.key === "ChoiceSet" && r.flag === "vision");
+        if (cs) cs.selection = (vision === "low-light-vision" || vision === "darkvision") ? "darkvision" : "low-light-vision";
+      });
+      await this.syncHeld(i);
+    }
+    this.render();
+  }
+  /* Keep the PC's "Spirit Power: X" effects matching the picks. */
+  async syncHeld(i) {
+    const actor = this.pcActor(i);
+    if (!actor || !this.isTransmigrated(i)) return;
+    const want = new Set(this.pickedPowers(i).map(k => `effect-nbtc-power-${k}`));
+    await this.removeEffects(actor, s => s.startsWith("effect-nbtc-power-") && !want.has(s));
+    for (const k of this.pickedPowers(i)) {
+      const have = this.actorEffect(actor, `power-${k}`);
+      if (k === "undying" && have && have.system.rules.find(r => r.key === "ChoiceSet")?.selection !== (this.picks(i).undying || undefined)) {
+        await actor.deleteEmbeddedDocuments("Item", [have.id]);
+      } else if (have) continue;
+      await this.addEffect(actor, `power-${k}`, src => {
+        const cs = src.system.rules.find(r => r.key === "ChoiceSet");
+        if (k === "undying" && cs && this.picks(i).undying) cs.selection = this.picks(i).undying;
+      });
+    }
+  }
+  async setPick(i, slot, key) {
+    const p = this.picks(i);
+    if (slot === "major") p.major = key;
+    else if (slot === "undying") p.undying = key;
+    else {
+      const n = Number(slot);
+      if (key && p.minor[1 - n] === key) p.minor[1 - n] = "";
+      p.minor[n] = key;
+    }
+    await this.save();
+    await this.syncHeld(i);
+    this.render();
+  }
+
+  soulStage(i) { const e = this.actorEffect(this.pcActor(i), "soul-degradation"); return e ? (e.system.badge?.value ?? 1) : 0; }
+  async setSoul(i, delta) {
+    const actor = this.pcActor(i);
+    if (!actor) return;
+    const next = Math.max(0, Math.min(6, this.soulStage(i) + delta));
+    const have = this.actorEffect(actor, "soul-degradation");
+    if (!next) { if (have) await have.delete(); }
+    else if (have) await have.update({ "system.badge.value": next });
+    else await this.addEffect(actor, "soul-degradation", src => { src.system.badge.value = next; });
+    if (delta > 0 && next === 6) ui.notifications.warn(`${actor.name} is an unthinking haunt — Soul Degradation 6.`);
+    this.render();
+  }
+
+  usedAt(i, k) { return this.sp.used?.[i]?.[k]; }
+  available(i, k) {
+    const pw = spiritPower(k), at = this.usedAt(i, k);
+    if (!pw?.freq || at == null) return true;
+    return pw.freq === "hour" ? (game.time.worldTime - at) >= 3600 : false;
+  }
+  markUsed(i, k) { ((this.sp.used ??= {})[i] ??= {})[k] = game.time.worldTime; }
+  clearUsed(i, k) { delete this.sp.used?.[i]?.[k]; this.touch(); }
+  toggleSpell(i, k) {
+    const sp = ((this.sp.spells ??= {})[i] ??= {});
+    sp[k] = !sp[k];
+    this.touch();
+  }
+  async dailyPrep() {
+    this.sp.used = {}; this.sp.spells = {};
+    for (let i = 0; i < this.s.pcs.length; i++) {
+      const actor = this.pcActor(i);
+      if (actor) await this.removeEffects(actor, s => s === "effect-nbtc-resist-death");
+      await this.syncHeld(i);
+    }
+    this.log("Daily preparations — spirit powers refreshed");
+    ui.notifications.info("Daily preparations: spirit power uses reset; picks can change now.");
+    this.touch();
+  }
+
+  async usePower(i, k) {
+    const pw = spiritPower(k), actor = this.pcActor(i), dc = this.spiritDC(i);
+    if (!pw || !actor) return;
+    if (!this.available(i, k)) return ui.notifications.warn(`${pw.name} is spent until ${pw.freq === "hour" ? "an hour passes" : "daily preparations"}.`);
+    const who = esc(actor.name);
+    if (pw.kind === "self") {
+      await this.addEffect(actor, pw.effect);
+      if (pw.freq) this.markUsed(i, k);
+      await this.postCard("Spirit power", `${who} — ${pw.name}`, `<p style="margin:0">${pw.text}</p>`, "plum");
+    } else if (pw.kind === "target") {
+      if (pw.freq) this.markUsed(i, k);
+      this.sp.pending = { pc: i, power: k };
+      await this.postCard("Spirit power", `${who} — ${pw.name}`,
+        `<p style="margin:0 0 6px">${pw.text}</p><p style="margin:0">@Check[${pw.save ?? "will"}|dc:${dc ?? 25}|name:${esc(pw.name)}]${pw.strike ? " — once the Strike hits" : ""}</p>`, "plum");
+    } else if (k === "sap") {
+      this.sp.pending = { pc: i, power: k };
+      await this.postCard("Spirit power", `${who} — Sap Life`,
+        `<p style="margin:0 0 6px">Unarmed Strike (spirit attack +${(dc ?? 25) - 10}). On a hit:</p><p style="margin:0">@Damage[4d6[void]] and ${who} regains 10 Hit Points.</p>`, "plum");
+    } else {
+      await this.postCard("Spirit power", `${who} — ${pw.name}`, `<p style="margin:0">${pw.text}</p>`, "plum");
+    }
+    this.touch();
+  }
+  async resolvePower(deg) {
+    const P = this.sp.pending;
+    if (!P) return;
+    const pw = spiritPower(P.power), caster = this.pcActor(P.pc);
+    if (P.power === "sap") {
+      if (deg === "hit" && caster) {
+        const hp = caster.system.attributes.hp;
+        await caster.update({ "system.attributes.hp.value": Math.min(hp.max, hp.value + 10) });
+      }
+      this.sp.pending = null;
+      return this.touch();
+    }
+    const targets = [...game.user.targets].map(t => t.actor).filter(Boolean);
+    if (!targets.length) return ui.notifications.warn("Target the token(s) first, then pick the result.");
+    const on = pw.on?.[deg] ?? {};
+    for (const actor of targets) {
+      for (const [c, v] of on.cond ?? []) {
+        try { await actor.increaseCondition(c, v ? { value: v } : {}); }
+        catch (e) { console.warn("NBtC | condition", c, e); }
+      }
+      if (on.effect) await this.addEffect(actor, on.effect, on.hours ? src => { src.system.duration = { value: on.hours, unit: "hours", expiry: "turn-start", sustained: false }; } : null);
+      if (pw.immune) await this.addEffect(actor, `immune-${pw.key}`);
+    }
+    const names = targets.map(a => esc(a.name)).join(", ");
+    this.log(`${this.pcName(P.pc)} — ${pw.name}: ${DEG_LABEL[deg]} on ${targets.map(a => a.name).join(", ")}`);
+    await this.postCard(pw.name, `${DEG_LABEL[deg]} — ${names}`, `<p style="margin:0">${pw.degrees[deg]}</p>`, "plum");
+    this.sp.pending = null;
+    this.touch();
+  }
+  cancelPending() {
+    const P = this.sp.pending;
+    if (P && spiritPower(P.power)?.freq) delete this.sp.used?.[P.pc]?.[P.power];
+    this.sp.pending = null;
+    this.touch();
+  }
+
   reset() {
     this.state = blankState(this.s.pcs);
     ui.notifications.info("No Breath to Cry reset.");
@@ -2852,6 +3323,7 @@ class WNRApp extends BaseApp {
     }
     if (sub === "terror") return this.terrorMarkup(ro);
     if (sub === "fortress") return CH10_AREAS.map(a => this.cardMarkup(a, "ch10", ro)).join("");
+    if (sub === "spirits") return this.spiritsMarkup(ro);
     return CH10_AFTER.map(a => this.cardMarkup(a, "ch10", ro)).join("");
   }
 
@@ -3094,6 +3566,14 @@ class WNRApp extends BaseApp {
         const w = Number(btn.dataset.w), e = t.s.weeks?.[w]?.pcs?.[btn.dataset.pc];
         if (e?.skill) t.postCard(`Week ${w} downtime`, `${esc(t.pcName(btn.dataset.pc))} — ${WEEK_ACTS[e.act]?.label ?? ""}`, `<p style="margin:0">${linkify(e.skill)}</p>`, "moss");
       }
+      else if (a === "spcreate") t.createSpiritEffects();
+      else if (a === "spprep") t.dailyPrep();
+      else if (a === "sptrans") t.toggleTransmigrated(Number(btn.dataset.pc));
+      else if (a === "spsoul") t.setSoul(Number(btn.dataset.pc), Number(btn.dataset.d));
+      else if (a === "spuse") t.usePower(Number(btn.dataset.pc), btn.dataset.k);
+      else if (a === "spunuse") t.clearUsed(Number(btn.dataset.pc), btn.dataset.k);
+      else if (a === "spres") t.resolvePower(btn.dataset.deg);
+      else if (a === "spcancel") t.cancelPending();
       else if (a === "poststatus") t.postStatus();
       else if (a === "reset") t.reset();
     });
@@ -3110,10 +3590,88 @@ class WNRApp extends BaseApp {
         t.pickAct(Number(el.dataset.w), el.dataset.pc, el.value);
       } else if (el.dataset.act === "wskill") {
         t.setEntry(Number(el.dataset.w), el.dataset.pc, "skill", el.value);
+      } else if (el.dataset.act === "sppick") {
+        t.setPick(Number(el.dataset.pc), el.dataset.slot, el.value);
+      } else if (el.dataset.act === "spspell") {
+        t.toggleSpell(Number(el.dataset.pc), el.dataset.k);
       } else if (el.dataset.act === "wnote") {
         t.setEntry(Number(el.dataset.w), el.dataset.pc, "note", el.value);
       }
     });
+  }
+
+  /* ------------------------------------------------------- spirit powers */
+  spiritsMarkup(ro) {
+    const t = this.t, sp = t.sp, made = t.spiritEffectCount(), total = spiritEffectSources().length;
+    const P = sp.pending, ppw = P ? spiritPower(P.power) : null;
+    const opt = (tier, cur, other) => `<option value="">— ${tier} power —</option>` + SPIRIT_POWERS.filter(p => p.tier === tier)
+      .map(p => `<option value="${p.key}" ${cur === p.key ? "selected" : ""} ${other === p.key ? "disabled" : ""}>${p.name}</option>`).join("");
+    const pending = !P ? "" : `
+      <section class="panel" style="--tone:var(--plum)">
+        <h3>${esc(t.pcName(P.pc))} — ${ppw.name} <small>${P.power === "sap" ? "did the Strike hit?" : "target the token(s), then pick the result"}</small></h3>
+        <div class="btnrow">
+          ${P.power === "sap"
+            ? `<button type="button" class="primary" data-act="spres" data-deg="hit" ${ro ? "disabled" : ""}>Hit — heal 10 HP</button>`
+            : DEG.map(g => `<button type="button" class="dg ${g} on" data-act="spres" data-deg="${g}" title="${esc(ppw.degrees[g])}" ${ro ? "disabled" : ""}>${DEG_LABEL[g]}</button>`).join("")}
+          <button type="button" class="ghost" data-act="spcancel" ${ro ? "disabled" : ""}>${P.power === "sap" ? "Missed" : "Cancel"}</button>
+        </div>
+        ${P.power === "sap" ? "" : `<p class="hint">Applies to the tokens you have targeted: conditions directly, timed results as effects, and the immunity.</p>`}
+      </section>`;
+    const pcCard = (pc, i) => {
+      const actor = t.pcActor(i), on = t.isTransmigrated(i), stage = t.soulStage(i), p = t.picks(i), dc = t.spiritDC(i);
+      const row = (k) => {
+        const pw = spiritPower(k);
+        if (!pw) return "";
+        const ok = t.available(i, k), spent = !ok;
+        const use = pw.kind === "passive" ? `<span class="lvl">passive</span>`
+          : `<button type="button" class="${spent ? "ghost" : "primary"}" data-act="spuse" data-pc="${i}" data-k="${k}" ${ro || !on || spent ? "disabled" : ""}>${spent ? "Spent" : "Use"}</button>`;
+        const reset = spent ? `<button type="button" class="qbtn" data-act="spunuse" data-pc="${i}" data-k="${k}" title="Give the use back" ${ro ? "disabled" : ""}>↺</button>` : "";
+        const spell = pw.spells ? `<label class="check"><input type="checkbox" data-act="spspell" data-pc="${i}" data-k="${k}" ${sp.spells?.[i]?.[k] ? "checked" : ""} ${ro ? "disabled" : ""}> 1/day spell used</label>` : "";
+        return `<div class="sprow">
+          <div class="sphead"><b>${pw.name}</b><small>${pw.tier}${pw.actions ? ` · ${pw.actions}a` : ""}${pw.freq ? ` · 1/${pw.freq}` : ""}</small>${reset}${use}</div>
+          <p class="hint">${pw.text}</p>${spell}
+          ${k === "undying" ? `<select data-act="sppick" data-pc="${i}" data-slot="undying" ${ro ? "disabled" : ""}>
+              <option value="">— damage type (asked on apply) —</option>${["bludgeoning", "piercing", "slashing"].map(d => `<option ${p.undying === d ? "selected" : ""}>${d}</option>`).join("")}</select>` : ""}
+        </div>`;
+      };
+      return `<article class="wpc ${on ? "set" : ""}">
+        <div class="wpchead"><img src="${pc.img || "icons/svg/mystery-man.svg"}" alt="" onerror="this.src='icons/svg/mystery-man.svg'">
+          <b>${esc(pc.name)}</b><span class="wstat">${actor ? `Spirit DC ${dc ?? "—"}` : "no actor"}</span></div>
+        <div class="btnrow">
+          <button type="button" class="${on ? "ghost" : "primary"}" data-act="sptrans" data-pc="${i}" ${ro || !actor ? "disabled" : ""}>
+            <i class="fa-solid fa-ghost"></i> ${on ? "Transmigrated — end it" : "Transmigrate"}</button>
+          <span class="soul" title="Soul Degradation stage (DC 23 Will each time they recover from dying)">Soul
+            <button type="button" class="qbtn" data-act="spsoul" data-pc="${i}" data-d="-1" ${ro || !stage ? "disabled" : ""}>−</button>
+            <b class="${stage >= 3 ? "neg" : ""}">${stage}</b>
+            <button type="button" class="qbtn" data-act="spsoul" data-pc="${i}" data-d="1" ${ro || !actor || stage >= 6 ? "disabled" : ""}>+</button></span>
+        </div>
+        <select data-act="sppick" data-pc="${i}" data-slot="0" ${ro ? "disabled" : ""}>${opt("minor", p.minor[0], p.minor[1])}</select>
+        <select data-act="sppick" data-pc="${i}" data-slot="1" ${ro ? "disabled" : ""}>${opt("minor", p.minor[1], p.minor[0])}</select>
+        <select data-act="sppick" data-pc="${i}" data-slot="major" ${ro ? "disabled" : ""}>${opt("major", p.major)}</select>
+        ${t.pickedPowers(i).map(row).join("")}
+      </article>`;
+    };
+    return `
+      <section class="panel" style="--tone:var(--plum)">
+        <h3>Haunting the Living <small>spirit powers, Soul Degradation — on the tokens, not on paper</small></h3>
+        <p class="text">Transmigrate each PC as they step off Dawnstep Bridge: that puts the <b>Transmigrated</b> effect on the actor (low-light vision or darkvision from the ancestry, +2 against disease, poison, sleep and paralysis) and one <b>Spirit Power</b> effect per pick. Changing a pick swaps the effect. <b>Use</b> applies a self power's timed effect, or posts the save at the PC's spirit DC (higher of class and spell DC) and waits here for the result. Soul Degradation's badge carries the weakness and the stage 3+ stun note.</p>
+        <div class="btnrow">
+          <button type="button" class="primary" data-act="spcreate" ${ro ? "disabled" : ""}><i class="fa-solid fa-wand-magic-sparkles"></i> ${made ? "Update" : "Create"} effects</button>
+          <button type="button" class="ghost" data-act="spprep" ${ro ? "disabled" : ""}><i class="fa-solid fa-bed"></i> Daily preparations</button>
+        </div>
+        <p class="hint">${made}/${total} effect items in this world (Items › ${esc(SPIRIT_FOLDER)}) — drag any of them onto a token by hand. The console works without them; an edited world copy is used in place of the built-in one.</p>
+      </section>
+      ${pending}
+      <div class="wgrid">${t.s.pcs.map(pcCard).join("")}</div>
+      <section class="panel" style="--tone:var(--slate)">
+        <h3>Reminders <small>what stays at the table</small></h3>
+        <ul class="checks">
+          <li>No wounded while transmigrated — each recovery from dying is a DC 23 Will save against Soul Degradation instead (+ on a failure).</li>
+          <li>A PC who dies while transmigrated wakes alive in the Willowshore mindscape with doomed 1.</li>
+          <li>Spirit attack rolls use the spirit DC − 10. Counteract checks use the PC's own level.</li>
+          <li>Picks change only at daily preparations. Leaving transmigration ends Soul Degradation entirely.</li>
+        </ul>
+      </section>`;
   }
 
   /* -------------------------------------------------------------- styles */
@@ -3345,6 +3903,17 @@ class WNRApp extends BaseApp {
       .nbt .panel.rev.on { opacity:1; box-shadow:inset 0 0 0 1px var(--gold); }
 
       .nbt .area.done h3 .eid { opacity:.6; }
+
+      .nbt .sprow { border-top:1px dashed var(--line); padding-top:.3rem; }
+      .nbt .sprow .hint { margin:.15rem 0 .2rem; }
+      .nbt .sphead { display:flex; align-items:center; gap:.35rem; }
+      .nbt .sphead b { font-size:.8rem; color:var(--ink); }
+      .nbt .sphead small { font-size:.62rem; color:var(--muted); text-transform:uppercase; letter-spacing:.06em; margin-right:auto; }
+      .nbt .sphead .primary, .nbt .sphead .ghost { padding:.15rem .55rem; font-size:.7rem; }
+      .nbt .soul { display:inline-flex; align-items:center; gap:.25rem; font-size:.72rem; color:var(--muted); margin-left:auto; }
+      .nbt .soul b { min-width:1.1rem; text-align:center; color:var(--ink); }
+      .nbt .soul b.neg { color:var(--rust); }
+      .nbt .wpc label.check { font-size:.72rem; color:var(--muted); display:flex; gap:.3rem; align-items:center; }
 
       @media (max-width:800px) {
         .nbt .poolgrid, .nbt .wgrid { grid-template-columns:1fr; }

@@ -1,0 +1,41 @@
+{
+  "name": "Immune: Duty",
+  "type": "effect",
+  "img": "icons/svg/padlock.svg",
+  "system": {
+    "slug": "effect-nbtc-immune-duty",
+    "description": {
+      "value": "<p>This creature has already faced the spirit power Duty and is immune to it.</p>",
+      "gm": ""
+    },
+    "rules": [],
+    "duration": {
+      "value": -1,
+      "unit": "unlimited",
+      "expiry": null,
+      "sustained": false
+    },
+    "badge": null,
+    "level": {
+      "value": 9
+    },
+    "start": {
+      "value": 0,
+      "initiative": null
+    },
+    "tokenIcon": {
+      "show": true
+    },
+    "traits": {
+      "value": [],
+      "otherTags": []
+    },
+    "unidentified": false,
+    "publication": {
+      "title": "Pathfinder Adventure Path: No Breath to Cry (Season of Ghosts 3), Haunting the Living",
+      "authors": "",
+      "license": "OGL",
+      "remaster": false
+    }
+  }
+}

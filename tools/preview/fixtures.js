@@ -1019,6 +1019,39 @@ globalThis.FIXTURES = {
     }
   },
 
+  /* Chapter 10's Spirits tab: three PCs transmigrated with their picks, one
+     power spent for the day, Soul Degradation 2 on one, and a Grudge waiting
+     for its result. The effects on the actors are created by the console on
+     load (see __spirits), the way pressing Transmigrate would. */
+  "winter-spirits": {
+    __spirits: [0, 1, 2],
+    "world.sogFallDowntime": {
+      week: 11,
+      pools: { hope: 4, food: 1, security: 2, restoration: 5 },
+      rep: { southbank: 2, northridge: 1 }
+    },
+    "world.sogWinter": {
+      tab: "ch10",
+      ctab: { ch8: "events", ch9: "pieces", ch10: "spirits" },
+      week: 11, day: 75,
+      population: 209,
+      rp: { ch8: 8, ch9: 20 },
+      terror: 3,
+      xp: 1240,
+      spirits: {
+        picks: {
+          0: { minor: ["passion", "love"], major: "undying", undying: "slashing" },
+          1: { minor: ["delusion", "curiosity"], major: "dematerialize", undying: "" },
+          2: { minor: ["spite", "obsession"], major: "flicker", undying: "" },
+          3: { minor: ["duty", ""], major: "grudge", undying: "" }
+        },
+        used: { 1: { dematerialize: 0 } },
+        spells: { 1: { delusion: true } },
+        pending: { pc: 3, power: "grudge" }
+      }
+    }
+  },
+
   /* Chapter 9's set pieces: the seance resolved enough to settle Cao Chen, and
      the interview with the jorogumo princess under way. */
   "winter-seance": {

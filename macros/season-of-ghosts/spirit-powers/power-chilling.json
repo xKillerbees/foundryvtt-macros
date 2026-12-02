@@ -1,0 +1,41 @@
+{
+  "name": "Spirit Power: Chilling Paralysis",
+  "type": "effect",
+  "img": "icons/svg/frozen.svg",
+  "system": {
+    "slug": "effect-nbtc-power-chilling",
+    "description": {
+      "value": "<p><strong>Major spirit power</strong> · 2 actions · once per hour · <em>cold, incapacitation, necromancy, occult</em></p><p>Make a melee weapon or unarmed Strike. On a hit, as well as the Strike's normal effects, the target attempts a Fortitude save.</p><p>@Check[fortitude|dc:resolve(@actor.system.attributes.classOrSpellDC.value)|name:Chilling Paralysis] — after the Strike hits.</p><ul><li><strong>Critical Success</strong> Unaffected.</li><li><strong>Success</strong> Slowed 1 until the end of its next turn.</li><li><strong>Failure</strong> Paralyzed for 1 round, then slowed 1 for 1 round.</li><li><strong>Critical Failure</strong> Paralyzed for 1 minute; it saves again at the end of each of its turns, the DC dropping by 1 per attempt. Once free, slowed 1 for 1 round.</li></ul><p><em>Held until your next daily preparations.</em></p>",
+      "gm": ""
+    },
+    "rules": [],
+    "duration": {
+      "value": -1,
+      "unit": "unlimited",
+      "expiry": null,
+      "sustained": false
+    },
+    "badge": null,
+    "level": {
+      "value": 9
+    },
+    "start": {
+      "value": 0,
+      "initiative": null
+    },
+    "tokenIcon": {
+      "show": true
+    },
+    "traits": {
+      "value": [],
+      "otherTags": []
+    },
+    "unidentified": false,
+    "publication": {
+      "title": "Pathfinder Adventure Path: No Breath to Cry (Season of Ghosts 3), Haunting the Living",
+      "authors": "",
+      "license": "OGL",
+      "remaster": false
+    }
+  }
+}

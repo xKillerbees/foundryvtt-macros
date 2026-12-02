@@ -1,0 +1,41 @@
+{
+  "name": "Duty: Compelled",
+  "type": "effect",
+  "img": "icons/svg/sound.svg",
+  "system": {
+    "slug": "effect-nbtc-duty-compelled",
+    "description": {
+      "value": "<p>A whisper from the dead: this creature follows the suggested course of action until the duration ends, the task is done, or it turns self-destructive. (Critical failure: 1 hour.)</p>",
+      "gm": ""
+    },
+    "rules": [],
+    "duration": {
+      "value": 1,
+      "unit": "minutes",
+      "expiry": "turn-start",
+      "sustained": false
+    },
+    "badge": null,
+    "level": {
+      "value": 9
+    },
+    "start": {
+      "value": 0,
+      "initiative": null
+    },
+    "tokenIcon": {
+      "show": true
+    },
+    "traits": {
+      "value": [],
+      "otherTags": []
+    },
+    "unidentified": false,
+    "publication": {
+      "title": "Pathfinder Adventure Path: No Breath to Cry (Season of Ghosts 3), Haunting the Living",
+      "authors": "",
+      "license": "OGL",
+      "remaster": false
+    }
+  }
+}

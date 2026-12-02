@@ -74,6 +74,9 @@ SHOTS = {
     "winter": (
         "season-of-ghosts/no-breath-to-cry-console.js", "winter",
         "season-of-ghosts/no-breath-to-cry-console.png"),
+    "winter-spirits": (
+        "season-of-ghosts/no-breath-to-cry-console.js", "winter-spirits",
+        "season-of-ghosts/no-breath-to-cry-spirits.png"),
     "winter-clock": (
         "season-of-ghosts/no-breath-to-cry-console.js", "winter-clock",
         "season-of-ghosts/no-breath-to-cry-clock.png"),

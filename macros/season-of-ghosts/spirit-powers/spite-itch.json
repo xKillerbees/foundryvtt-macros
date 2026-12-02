@@ -1,0 +1,61 @@
+{
+  "name": "Spite: Itching",
+  "type": "effect",
+  "img": "icons/svg/blood.svg",
+  "system": {
+    "slug": "effect-nbtc-spite-itch",
+    "description": {
+      "value": "<p>Skin itches uncontrollably. Each turn this creature doesn't spend an action scratching, it is @UUID[Compendium.pf2e.conditionitems.Item.AJh5ex99aV6VTggg]{Off-guard} until the start of its next turn.</p>",
+      "gm": ""
+    },
+    "rules": [
+      {
+        "key": "RollOption",
+        "domain": "all",
+        "option": "spite-scratched",
+        "toggleable": true,
+        "label": "Spite: scratched this turn"
+      },
+      {
+        "key": "FlatModifier",
+        "selector": "ac",
+        "type": "circumstance",
+        "value": -2,
+        "label": "Spite: itching (off-guard)",
+        "predicate": [
+          {
+            "not": "spite-scratched"
+          }
+        ]
+      }
+    ],
+    "duration": {
+      "value": 1,
+      "unit": "minutes",
+      "expiry": "turn-start",
+      "sustained": false
+    },
+    "badge": null,
+    "level": {
+      "value": 9
+    },
+    "start": {
+      "value": 0,
+      "initiative": null
+    },
+    "tokenIcon": {
+      "show": true
+    },
+    "traits": {
+      "value": [],
+      "otherTags": []
+    },
+    "unidentified": false,
+    "publication": {
+      "title": "Pathfinder Adventure Path: No Breath to Cry (Season of Ghosts 3), Haunting the Living",
+      "authors": "",
+      "license": "OGL",
+      "remaster": false
+    }
+  }
+}

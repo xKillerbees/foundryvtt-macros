@@ -1,0 +1,41 @@
+{
+  "name": "Spirit Power: Obsession",
+  "type": "effect",
+  "img": "icons/svg/net.svg",
+  "system": {
+    "slug": "effect-nbtc-power-obsession",
+    "description": {
+      "value": "<p><strong>Minor spirit power</strong> · <em>evocation, occult</em></p><p>Cast telekinetic projectile at will as an innate occult cantrip. Once per day, cast animate rope, animated assault or telekinetic haul as a 5th-rank innate occult spell.</p><p><em>Held until your next daily preparations.</em></p>",
+      "gm": ""
+    },
+    "rules": [],
+    "duration": {
+      "value": -1,
+      "unit": "unlimited",
+      "expiry": null,
+      "sustained": false
+    },
+    "badge": null,
+    "level": {
+      "value": 9
+    },
+    "start": {
+      "value": 0,
+      "initiative": null
+    },
+    "tokenIcon": {
+      "show": true
+    },
+    "traits": {
+      "value": [],
+      "otherTags": []
+    },
+    "unidentified": false,
+    "publication": {
+      "title": "Pathfinder Adventure Path: No Breath to Cry (Season of Ghosts 3), Haunting the Living",
+      "authors": "",
+      "license": "OGL",
+      "remaster": false
+    }
+  }
+}

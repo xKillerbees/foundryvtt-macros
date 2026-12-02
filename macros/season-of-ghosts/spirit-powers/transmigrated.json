@@ -1,0 +1,97 @@
+{
+  "name": "Transmigrated",
+  "type": "effect",
+  "img": "icons/svg/aura.svg",
+  "system": {
+    "slug": "effect-nbtc-transmigrated",
+    "description": {
+      "value": "<p><strong>Ectoplasmic soul.</strong> Semi-solid, shimmering at the edges; a living creature, still hurt by void damage and healed by vitality.</p><p><strong>Undead Vision.</strong> Low-light vision, or darkvision if your ancestry already has low-light vision.</p><p><strong>Transmigrated Survival.</strong> You never gain the wounded condition: each time you recover from dying you're exposed to Soul Degradation instead. If you die while transmigrated you wake, alive, in the Willowshore mindscape with doomed 1.</p><p><strong>Transmigrated Protection.</strong> +2 circumstance bonus to saves (or other defenses) against disease, poison, sleep and anything that would make you paralyzed.</p><p><strong>Spirit powers.</strong> Two minor and one major, reselected at daily preparations. Their DC is the higher of your class DC and spell DC (@Check[will|dc:resolve(@actor.system.attributes.classOrSpellDC.value)|name:Spirit DC]); attack rolls use that DC − 10.</p>",
+      "gm": ""
+    },
+    "rules": [
+      {
+        "key": "ChoiceSet",
+        "flag": "vision",
+        "rollOption": "transmigrated-vision",
+        "prompt": "Does your ancestry already have low-light vision?",
+        "choices": [
+          {
+            "label": "No — gain low-light vision",
+            "value": "low-light-vision"
+          },
+          {
+            "label": "Yes — gain darkvision",
+            "value": "darkvision"
+          }
+        ]
+      },
+      {
+        "key": "Sense",
+        "selector": "low-light-vision",
+        "predicate": [
+          "transmigrated-vision:low-light-vision"
+        ]
+      },
+      {
+        "key": "Sense",
+        "selector": "darkvision",
+        "predicate": [
+          "transmigrated-vision:darkvision"
+        ]
+      },
+      {
+        "key": "FlatModifier",
+        "selector": "saving-throw",
+        "type": "circumstance",
+        "value": 2,
+        "label": "Transmigrated Protection",
+        "predicate": [
+          {
+            "or": [
+              "item:trait:disease",
+              "item:trait:poison",
+              "item:trait:sleep",
+              "origin:item:trait:disease",
+              "origin:item:trait:poison",
+              "origin:item:trait:sleep"
+            ]
+          }
+        ]
+      },
+      {
+        "key": "RollNote",
+        "selector": "saving-throw",
+        "title": "Transmigrated Protection",
+        "text": "+2 circumstance against disease, poison, sleep and paralysis. Disease, poison and sleep apply on their own; add it by hand against an effect that would paralyze you."
+      }
+    ],
+    "duration": {
+      "value": -1,
+      "unit": "unlimited",
+      "expiry": null,
+      "sustained": false
+    },
+    "badge": null,
+    "level": {
+      "value": 9
+    },
+    "start": {
+      "value": 0,
+      "initiative": null
+    },
+    "tokenIcon": {
+      "show": true
+    },
+    "traits": {
+      "value": [],
+      "otherTags": []
+    },
+    "unidentified": false,
+    "publication": {
+      "title": "Pathfinder Adventure Path: No Breath to Cry (Season of Ghosts 3), Haunting the Living",
+      "authors": "",
+      "license": "OGL",
+      "remaster": false
+    }
+  }
+}

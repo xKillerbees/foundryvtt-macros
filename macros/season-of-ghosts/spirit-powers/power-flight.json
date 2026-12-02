@@ -1,0 +1,41 @@
+{
+  "name": "Spirit Power: Flight",
+  "type": "effect",
+  "img": "icons/svg/wing.svg",
+  "system": {
+    "slug": "effect-nbtc-power-flight",
+    "description": {
+      "value": "<p><strong>Major spirit power</strong> · 2 actions · once per day · <em>occult, transmutation</em></p><p>For 10 minutes you gain a fly Speed equal to your Speed or 30 feet, whichever is greater.</p><p><em>Held until your next daily preparations.</em></p>",
+      "gm": ""
+    },
+    "rules": [],
+    "duration": {
+      "value": -1,
+      "unit": "unlimited",
+      "expiry": null,
+      "sustained": false
+    },
+    "badge": null,
+    "level": {
+      "value": 9
+    },
+    "start": {
+      "value": 0,
+      "initiative": null
+    },
+    "tokenIcon": {
+      "show": true
+    },
+    "traits": {
+      "value": [],
+      "otherTags": []
+    },
+    "unidentified": false,
+    "publication": {
+      "title": "Pathfinder Adventure Path: No Breath to Cry (Season of Ghosts 3), Haunting the Living",
+      "authors": "",
+      "license": "OGL",
+      "remaster": false
+    }
+  }
+}
