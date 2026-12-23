@@ -252,7 +252,7 @@ const CH11_MANOR = [
 const CH11_BANDITS = [
   {
     key: "ch11-rebuild", name: "Rebuilding Karahai Bridge", page: "13rebuildingth00", tone: "slate",
-    text: "Six of the eight wooden supports still stand; five planks across the southern pilings make a 5-foot temporary bridge that's sturdier than it looks (DC 20 Crafting or Engineering Lore confirms). Crossing by Striding is safe, but a critical failure on any violent or defensive action drops a PC 30 feet into 20-foot water (DC 20 Reflex to Grab the Edge). Gorge walls: DC 30 Athletics to Climb (DC 10 along the old mudslide); the river: DC 15 to Swim. A Large mount crosses as difficult terrain with DC 25 Nature to Command it each Stride.\nRebuild Karahai Bridge (3 days of downtime; others can Aid). Without a PC, the elder takes it on and it counts as a failure. Each spellcaster whose magic helps adds +1 status, to +3.",
+    text: "Six of the eight wooden supports still stand; five planks across the southern pilings make a 5-foot temporary bridge that's sturdier than it looks (DC 20 Crafting or Engineering Lore confirms). Crossing by Striding is safe, but a critical failure on any violent or defensive action drops a PC 30 feet into 20-foot water (DC 20 Reflex to Grab the Edge). Gorge walls: DC 30 Athletics to Climb (DC 10 along the old mudslide); the river: DC 15 to Swim. A Large mount crosses as difficult terrain with DC 25 Nature to Command it each Stride.\nRebuild Karahai Bridge (3 days of downtime; others can Aid). Without a PC, the elder takes it on and it counts as a failure. Each spellcaster whose magic helps adds +1 status, to +3.\nWall of Stone (GM option, not in the book): the gorge is about 85 feet across on the map, and a 5th-rank wall of stone runs up to 120 feet by 20, can be shaped as a bridge, and has no duration or weight limit. Cast in open space beside the planks, it can stand in for the whole rebuild: no check, no downtime, no months of building, XP at once. Record it below.",
     checks: ["DC 25 Engineering Lore to Rebuild Karahai Bridge", "DC 27 Crafting to Rebuild Karahai Bridge", "DC 29 Society to Rebuild Karahai Bridge"],
     widget: "bridge",
     beats: [
@@ -1055,7 +1055,8 @@ const STEPS = [
   { ch: "ch11", when: "After the manor", kind: "main", title: "To Karahai — the bell is gifted on the first visit",
     cards: ["ch11-karahai"] },
   { ch: "ch11", when: "3 days of downtime", kind: "decision", title: "Rebuild Karahai Bridge — plan it and roll",
-    cards: ["ch11-rebuild"], done: t => !!t.s.bridge.degree },
+    note: "A wall of stone can span the gorge outright — the option is on the card.",
+    cards: ["ch11-rebuild"], done: t => !!t.s.bridge.degree || !!t.s.bridge.wall },
   { ch: "ch11", when: "About a week into the work", kind: "combat", rework: true, title: "Silkwasps at the Bridge — pay Lo Kuon, or fight",
     cards: ["ch11-bridge-fight"], done: t => !!t.s.bridge.outcome },
   { ch: "ch11", when: "Days (if they fought) or weeks (if they paid)", kind: "side", title: "Bandit trouble, and asking about the Silkwasps in Karahai",
@@ -1136,7 +1137,7 @@ function blankState(pcs) {
     cleared: {},          // card key -> true
     beats: {},            // card key -> { beat key: 1 }
     fate: { crit: false, pop: null, adjust: 0, granted: 0 },
-    bridge: { degree: null, hits: 0, outcome: null },
+    bridge: { degree: null, hits: 0, outcome: null, wall: false, wallBeat: false, sections: 0 },
     meetingVp: 0,
     rites: { spring: { vp: 0, done: false }, summer: { vp: 0, done: false }, autumn: { vp: 0, done: false },
              winter: { vp: 0, done: false }, beyond: { vp: 0, done: false } },
@@ -1309,8 +1310,23 @@ class Spring {
   setBridge(field, value) {
     const B = this.s.bridge;
     if (field === "hits") B.hits = Math.max(0, Math.min(5, (B.hits ?? 0) + value));
+    else if (field === "sections") B.sections = Math.max(0, Math.min(18, (B.sections ?? 0) + value));
     else B[field] = B[field] === value ? null : value;
     this.touch();
+  }
+
+  /* A wall of stone finishes the bridge on the spot, so it ticks the "rebuilt"
+     beat (and its XP) too. wallBeat remembers whether this button did the
+     ticking: undoing the wall never takes back a bridge finished another way. */
+  toggleWall() {
+    const B = this.s.bridge, built = () => this.beat("ch11-rebuild", "ch11-bridge-built");
+    B.wall = !B.wall;
+    this.log(`Karahai Bridge — wall of stone: ${B.wall ? "cast" : "undone"}.`);
+    const flip = B.wall ? !built() : (B.wallBeat && built());
+    B.wallBeat = B.wall && flip;
+    if (!B.wall) B.sections = 0;
+    if (flip) this.toggleBeat("ch11-rebuild", "ch11-bridge-built");
+    else this.touch();
   }
 
   /* ----- the rites ----- */
@@ -1721,15 +1737,22 @@ class TBWApp extends BaseApp {
       const res = { cs: "1 month — done before Chapter 12.", s: "2 months.", f: "3 months — likely not before the Adventure Path ends.",
                     cf: "Disaster: deaths (1d8 if you wish). Start again with –4." }[B.degree];
       return `<div class="sub" style="--sub:var(--slate)"><div class="subhead"><i class="fa-solid fa-bridge"></i> Rebuild Karahai Bridge</div>
-        ${this.degBtns("bridge-deg", "degree", B.degree, ro)}
-        ${res ? `<p class="bonus">${res}</p>` : ""}</div>`;
+        <div class="btnrow"><button type="button" class="dg ${B.wall ? "on s" : ""}" data-act="bridge-wall" ${ro ? "disabled" : ""}>Bridged with wall of stone</button></div>
+        ${B.wall ? `<p class="bonus">The bridge is open now — no check, no building time.</p>
+          <p class="hint">The road to Karahai carries trade at once. The Silkwasps still come, about a week later, drawn by word of a stone bridge that appeared overnight.</p>`
+          : `${this.degBtns("bridge-deg", "degree", B.degree, ro)}
+        ${res ? `<p class="bonus">${res}</p>` : ""}`}</div>`;
     }
     if (kind === "silkwasps") {
-      const B = s.bridge, hits = B.hits ?? 0;
+      const B = s.bridge, hits = B.wall ? 0 : B.hits ?? 0, gone = B.sections ?? 0;
       return `<div class="sub" style="--sub:var(--rust)"><div class="subhead"><i class="fa-solid fa-bullseye"></i> At the bridge</div>
         <div class="btnrow">${[["paid", "Paid him off"], ["fought", "Refused — a fight"]].map(([k, l]) =>
           `<button type="button" class="dg ${B.outcome === k ? "on s" : ""}" data-act="bridge-out" data-k="${k}" ${ro ? "disabled" : ""}>${l}</button>`).join("")}</div>
-        ${B.outcome === "fought" ? this.stepper("bridge-hits", "hits", hits, ro, "Explosive arrows on the bridge", 5) : ""}
+        ${B.wall ? `<p class="hint">The bridge is a wall of stone, so ignore the two-hit and five-hit rules. Each 10-foot section has AC 10, Hardness 14 and 50 HP, and is immune to critical hits and precision damage. An explosive arrow deals 6d6 fire in a 10-foot burst — about 7 gets past Hardness — so it takes nearly all eight on one spot to break through. Lo Kuon wants a toll on a finished bridge: 200 gp a month, halved if they haggle, with no 50 gp rate to wait for.</p>` : ""}
+        ${B.outcome === "fought" ? (B.wall ? this.stepper("bridge-sections", "sections", gone, ro, "Stone sections destroyed")
+          : this.stepper("bridge-hits", "hits", hits, ro, "Explosive arrows on the bridge", 5)) : ""}
+        ${B.wall && gone ? `<p class="blocked">${gone === 1 ? "A 10-foot hole over a 30-foot drop. A 20-foot-wide span can still be crossed beside it."
+          : "Two sections side by side cut a 20-foot-wide span; otherwise there's still a way around."} Another wall of stone mends it.</p>` : ""}
         ${hits >= 5 ? `<p class="blocked">Five hits: the work is destroyed. Rebuild Karahai Bridge from scratch.</p>` : hits >= 2 ? `<p class="blocked">The planks are blown apart — no easy crossing.</p>` : ""}
         ${B.outcome === "paid" ? `<p class="hint">The extortion is only the start: trouble every few weeks, and Hong Meigui's Extreme assault on the town by Chapter 13 if nobody deals with the camp.</p>`
           : B.outcome === "fought" ? `<p class="hint">Hong Meigui speeds up: the first reports of trouble come within days.</p>` : ""}
@@ -1884,6 +1907,8 @@ class TBWApp extends BaseApp {
       else if (a === "bridge-deg") t.setBridge("degree", d);
       else if (a === "bridge-out") t.setBridge("outcome", k);
       else if (a === "bridge-hits") t.setBridge("hits", Number(d));
+      else if (a === "bridge-sections") t.setBridge("sections", Number(d));
+      else if (a === "bridge-wall") t.toggleWall();
       else if (a === "vp") t.setVp(k, Number(d));
       else if (a === "rite-done") t.toggleRite(k);
       else if (a === "clue") t.setClue(k, d);

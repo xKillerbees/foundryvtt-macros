@@ -1,5 +1,18 @@
 # Changelog
 
+## 2026-12-23 00:54
+
+### Added
+- **To Bloom Below the Web: Karahai Bridge can be finished with a *wall of stone*.** The card only
+  knew the book's downtime check, so a party that spanned the gorge with the spell had nowhere to
+  record it. *Bridged with wall of stone* on the Rebuild card replaces the check and the months of
+  building, ticks "Karahai Bridge rebuilt" and grants its 120 XP. Undoing it takes back exactly
+  that, and leaves alone a bridge that was already ticked by hand.
+  - The Silkwasps card then swaps the two-hit and five-hit arrow rules for the wall's own numbers
+    (AC 10, Hardness 14, 50 HP a section) and counts stone sections destroyed instead.
+  - It counts as the run order's Rebuild step. This is a GM ruling, not the book's, and the card
+    says so.
+
 ## 2026-12-02 10:00
 
 ### Changed

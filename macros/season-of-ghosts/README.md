@@ -258,7 +258,7 @@ distinguishable from the homebrew.
   critical casting, +4 at 100+ people, an adjustment if the pools moved since) with the tier's
   XP granted and taken back exactly; the Eternal Lantern and the warding bell; the ruined manor
   A1–A8 and the false governor; Rebuild Karahai Bridge with its degree and the explosive-arrow
-  hit count; the Silkwasp camp; and the rework's three clues.
+  hit count, or a *wall of stone* that bridges the gorge outright; the Silkwasp camp; and the rework's three clues.
 - **Chapter 12 — The Princess's Web**: Amai, the meeting's Victory Points and Ren Mei Li's
   attitude, the five rites (each with a VP tally, its XP following the VP, and the anchor it
   yields), the three murders with **Search for Clues** degrees that reveal the minor, moderate
